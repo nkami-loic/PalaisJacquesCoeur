@@ -91,6 +91,7 @@ public static partial class PalaisBuilder
         Subtitles(guide, cam.transform);
         guideGo.AddComponent<LightBudget>().head = cam.transform;
         ComfortVignette(rig, cam.transform);
+        HeadVeil(cam);
         if (rig.GetComponent<SeatedMode>() == null) rig.gameObject.AddComponent<SeatedMode>();
         Avatar(life, guide, cam.transform);
         Menu(life, cam.transform);
@@ -296,15 +297,15 @@ public static partial class PalaisBuilder
 
     static void Subtitles(VisitGuide guide, Transform cam)
     {
+        // Pas enfant de la camera : il suit le regard en douceur (SubtitleFollow).
         var canvasGo = new GameObject("SousTitres", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-        canvasGo.transform.SetParent(cam, false);
+        canvasGo.transform.SetParent(guide.transform.parent, false);
         var canvas = canvasGo.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.sortingOrder = 100;
         var rect = (RectTransform)canvasGo.transform;
         rect.sizeDelta = new Vector2(1100, 220);
-        rect.localPosition = new Vector3(0, -0.32f, 1.25f);
-        rect.localRotation = Quaternion.Euler(8, 0, 0);
+        rect.position = cam.position + new Vector3(0, -0.3f, 1.3f);
         rect.localScale = Vector3.one * 0.001f;
 
         var panel = new GameObject("Bandeau", typeof(RectTransform), typeof(Image));
@@ -325,6 +326,33 @@ public static partial class PalaisBuilder
         text.raycastTarget = false;
         guide.subtitle = text;
         guide.subtitlePanel = panel;
+        var follow = canvasGo.AddComponent<SubtitleFollow>();
+        follow.head = cam;
+        follow.panel = panel;
+    }
+
+    /// Voile noir devant les yeux, active quand la tete traverse un mur.
+    static void HeadVeil(Camera cam)
+    {
+        cam.nearClipPlane = Mathf.Min(cam.nearClipPlane, 0.05f);
+        var canvasGo = new GameObject("VoileTete", typeof(RectTransform), typeof(Canvas));
+        canvasGo.transform.SetParent(cam.transform, false);
+        var canvas = canvasGo.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.sortingOrder = 200;
+        var rect = (RectTransform)canvasGo.transform;
+        rect.sizeDelta = new Vector2(800, 800);
+        rect.localPosition = new Vector3(0, 0, 0.08f);
+        rect.localScale = Vector3.one * 0.001f;
+        var veil = new GameObject("Voile", typeof(RectTransform), typeof(Image));
+        veil.transform.SetParent(canvasGo.transform, false);
+        var vr = (RectTransform)veil.transform;
+        vr.anchorMin = Vector2.zero; vr.anchorMax = Vector2.one; vr.offsetMin = vr.offsetMax = Vector2.zero;
+        var img = veil.GetComponent<Image>();
+        img.color = new Color(0, 0, 0, 0);
+        img.raycastTarget = false;
+        img.enabled = false;
+        cam.gameObject.AddComponent<HeadClipFade>().veil = img;
     }
 
     /// Assombrit les bords de la vue pendant la marche, la teleportation et la rotation (anti-mal des transports).

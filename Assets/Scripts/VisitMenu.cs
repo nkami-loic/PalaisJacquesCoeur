@@ -73,6 +73,16 @@ public class VisitMenu : MonoBehaviour
 
     void OnToggle(InputAction.CallbackContext _) => SetOpen(!open);
 
+    // Casque retire ou menu Meta ouvert : la visite se met en pause (le menu attend le visiteur).
+    void OnApplicationFocus(bool focus) { if (!focus) AutoPause(); }
+    void OnApplicationPause(bool paused) { if (paused) AutoPause(); }
+
+    void AutoPause()
+    {
+        if (Application.isEditor || open || canvas == null) return;
+        SetOpen(true);
+    }
+
     void Update()
     {
         if (open && Time.unscaledTime >= nextRefresh)

@@ -201,6 +201,9 @@ public static partial class PalaisBuilder
             var mesh = new Mesh { indexFormat = IndexFormat.UInt32, name = root.name + "_" + g.Key.name };
             mesh.CombineMeshes(parts, true, true);
             mesh.RecalculateBounds();
+            // Eclairage precalcule : la pierre, le bois et les vitraux recoivent une lightmap.
+            bool baked = root.name != "Ciel" && g.Key != flame && g.Key != fire && g.Key != star && g.Key != moon;
+            if (baked) Unwrapping.GenerateSecondaryUVSet(mesh);
             AssetDatabase.CreateAsset(mesh, Root + "/Meshes/" + mesh.name + ".asset");
             var go = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(root, false);
@@ -208,7 +211,13 @@ public static partial class PalaisBuilder
             var mr = go.GetComponent<MeshRenderer>();
             mr.sharedMaterial = g.Key;
             if (g.Key == flame || g.Key == fire || g.Key == star || g.Key == moon || g.Key == glassWarm) mr.shadowCastingMode = ShadowCastingMode.Off;
-            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            var flags = StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic;
+            if (baked)
+            {
+                flags |= StaticEditorFlags.ContributeGI;
+                mr.receiveGI = ReceiveGI.Lightmaps;
+            }
+            GameObjectUtility.SetStaticEditorFlags(go, flags);
         }
         // La geometrie source est remplacee ; on ne garde que les collisionneurs.
         foreach (var f in filters)

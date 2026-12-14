@@ -39,9 +39,16 @@ public static partial class PalaisBuilder
         Life();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
+        if (BakeLighting)
+        {
+            LastBake = BakeLights();
+            EditorSceneManager.SaveScene(scene, ScenePath);
+        }
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
     }
+
+    public static string LastBake = "";
 
     static void BuildZone(string name, System.Action build)
     {
@@ -417,8 +424,10 @@ public static partial class PalaisBuilder
         var sun = new GameObject("ClairDeLune").AddComponent<Light>();
         sun.type = LightType.Directional;
         sun.color = Palette.Moon;
-        sun.intensity = 0.75f;
+        sun.intensity = 0.9f;
         sun.shadows = LightShadows.Soft;
+        sun.lightmapBakeType = LightmapBakeType.Baked; // ombres de lune precalculees : aucun cout sur le Quest
+        sun.shadowAngle = 1.5f;
         sun.transform.rotation = Quaternion.Euler(48, 212, 0);
         RenderSettings.sun = sun;
 
@@ -482,18 +491,35 @@ public static partial class PalaisBuilder
         Cone("Langue", basePos + Vector3.up * r * 1.3f, r * 0.9f, height - r, 7, fire);
     }
 
+    /// Part de la lumiere d'une flamme laissee en temps reel (le vacillement) ; le reste est precalcule.
+    const float LiveShare = 0.35f;
+
+    /// Une flamme = une lumiere precalculee (lumiere de base, rebonds, ombres douces, gratuite sur le Quest)
+    /// + une petite lumiere temps reel qui vacille (meme amplitude de vacillement qu'avant).
     static void Lamp(Vector3 p, Color color, float intensity, float range, float flicker)
     {
+        var baked = new GameObject("LumiereCuite").AddComponent<Light>();
+        baked.transform.SetParent(zone, false);
+        baked.transform.position = p;
+        baked.type = LightType.Point;
+        baked.color = color;
+        baked.intensity = intensity * (1f - LiveShare);
+        baked.range = range;
+        baked.lightmapBakeType = LightmapBakeType.Baked;
+        baked.shadows = LightShadows.Soft;
+        baked.shadowRadius = 0.15f;
+
         var l = new GameObject("Lumiere").AddComponent<Light>();
         l.transform.SetParent(zone, false);
         l.transform.position = p;
         l.type = LightType.Point;
         l.color = color;
-        l.intensity = intensity;
+        l.intensity = intensity * LiveShare;
         l.range = range;
+        l.lightmapBakeType = LightmapBakeType.Realtime;
         l.shadows = LightShadows.None;
         var f = new SerializedObject(l.gameObject.AddComponent<TorchFlicker>());
-        f.FindProperty("amount").floatValue = flicker;
+        f.FindProperty("amount").floatValue = Mathf.Min(1f, flicker / LiveShare);
         f.ApplyModifiedPropertiesWithoutUndo();
     }
 

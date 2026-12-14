@@ -6,7 +6,7 @@ using UnityEngine;
 public class LightBudget : MonoBehaviour
 {
     public Transform head;
-    [SerializeField] int mobileBudget = 8;
+    [SerializeField] int mobileBudget = 4; // la lumiere de base est precalculee : 4 flammes vivantes suffisent
     [SerializeField] int desktopBudget = 64;
     [SerializeField] float fadeSpeed = 2.5f;
     [SerializeField] float refresh = 0.4f;

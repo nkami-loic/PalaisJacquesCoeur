@@ -343,7 +343,7 @@ public static partial class PalaisBuilder
         }
         foreach (float z in new[] { 18.6f, 23.5f })
             StainedWindow(new Vector3(x1 - 0.02f, 2.5f, z), 90, 1.2f, 2.4f, stained);
-        StainedWindow(new Vector3(cx, 3.6f, z1 - 0.02f), 0, 2.4f, 3.4f, stainedShip);
+        StainedWindow(new Vector3(cx, 3.6f, z1 - 0.02f), 0, 2.4f, 3.4f, stained); // le vitrail au navire est dans la chambre des Galées, pas dans la chapelle
 
         Box("Marche", new Vector3(cx, 0.1f, z1 - 1.4f), new Vector3(4, 0.2f, 2.6f), stone, 1f);
         Box("Autel", new Vector3(cx, 0.7f, z1 - 0.8f), new Vector3(2.2f, 1f, 0.8f), stone, 1f);

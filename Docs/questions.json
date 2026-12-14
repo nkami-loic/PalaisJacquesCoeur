@@ -6,7 +6,7 @@
   "text": "Je suis né ici, à Bourges, vers l'an mil quatre cent, fils d'un marchand de fourrures. Je suis devenu marchand à mon tour, puis argentier du roi Charles septième : c'est moi qui fournis la cour en draps, en soieries et en bijoux.",
   "text_en": "I was born here in Bourges, around the year fourteen hundred, the son of a fur merchant. I became a merchant myself, then treasurer to King Charles the Seventh: I supply the court with cloth, silk and jewels.",
   "status": "attested",
-  "sources": "A verifier et sourcer (Docs/HISTORICAL_SOURCE_REGISTER.md)"
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  },
  {
   "id": "q2_palais",
@@ -15,16 +15,16 @@
   "text": "J'ai fait commencer les travaux vers mil quatre cent quarante-trois. Ce soir, ils sont presque achevés. Mes maçons bâtissent dans le style gothique flamboyant, avec de grandes fenêtres et de la pierre sculptée partout.",
   "text_en": "I had the work begun around fourteen hundred and forty-three. Tonight, it is almost finished. My masons build in the flamboyant gothic style, with great windows and carved stone everywhere.",
   "status": "attested",
-  "sources": "source-cmn-001 (construction 1443-1451) — a verifier"
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  },
  {
   "id": "q3_fortune",
   "question": "D'où vient votre fortune ?",
   "question_en": "Where does your fortune come from?",
-  "text": "Du commerce avec l'Orient. Mes galères partent de Montpellier et d'Aigues-Mortes vers Alexandrie et Beyrouth, et rapportent des épices, de la soie et des teintures. J'ai aussi des mines et des comptoirs dans tout le royaume.",
-  "text_en": "From trade with the East. My galleys sail from Montpellier and Aigues-Mortes to Alexandria and Beirut, and bring back spices, silk and dyes. I also own mines and trading posts throughout the kingdom.",
+  "text": "Du commerce avec l'Orient. Mes galères partent de Montpellier et d'Aigues-Mortes vers les ports du Levant, comme Beyrouth, et rapportent des épices et des soieries. J'exploite aussi des mines d'argent dans le Lyonnais, et j'ai des comptoirs dans tout le royaume.",
+  "text_en": "From trade with the East. My galleys sail from Montpellier and Aigues-Mortes to the ports of the Levant, such as Beirut, and bring back spices and silks. I also work silver mines in the Lyonnais, and I have trading posts throughout the kingdom.",
   "status": "attested",
-  "sources": "A verifier et sourcer"
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  },
  {
   "id": "q4_destin",
@@ -33,6 +33,6 @@
   "text": "L'an prochain, en mil quatre cent cinquante et un, je serai arrêté sur ordre du roi, et mes biens seront saisis. Je m'évaderai, je fuirai jusqu'à Rome, et je mourrai loin d'ici, sur l'île de Chios, en mil quatre cent cinquante-six.",
   "text_en": "Next year, in fourteen hundred and fifty-one, I will be arrested on the king's orders, and my goods will be seized. I will escape, flee to Rome, and die far from here, on the island of Chios, in fourteen hundred and fifty-six.",
   "status": "attested",
-  "sources": "A verifier et sourcer"
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  }
 ]

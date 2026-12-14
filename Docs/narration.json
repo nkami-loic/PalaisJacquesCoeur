@@ -3,42 +3,56 @@
   "id": "01_accueil",
   "zone": "Cour",
   "text": "Bienvenue chez moi, voyageur. Je suis Jacques Coeur, marchand de Bourges et argentier du roi Charles. Nous sommes en l'an mil quatre cent cinquante, et ce soir, mon palais est en fête.",
-  "text_en": "Welcome to my home, traveller. I am Jacques Coeur, merchant of Bourges and treasurer to King Charles. The year is fourteen hundred and fifty, and tonight my palace is celebrating."
+  "text_en": "Welcome to my home, traveller. I am Jacques Coeur, merchant of Bourges and treasurer to King Charles. The year is fourteen hundred and fifty, and tonight my palace is celebrating.",
+  "status": "attested + reconstruction (fete de 1450)",
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  },
  {
   "id": "02_cour",
   "zone": "Cour",
   "text": "Regarde autour de toi. Partout, des coeurs et des coquilles Saint-Jacques : ce sont mes armes, et mon nom. Ma devise est gravée dans la pierre : à vaillants coeurs, rien d'impossible.",
-  "text_en": "Look around you. Everywhere, hearts and scallop shells: they are my coat of arms, and my name. My motto is carved in stone: to valiant hearts, nothing is impossible."
+  "text_en": "Look around you. Everywhere, hearts and scallop shells: they are my coat of arms, and my name. My motto is carved in stone: to valiant hearts, nothing is impossible.",
+  "status": "attested",
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  },
  {
   "id": "03_tours",
   "zone": "Cour",
-  "text": "Ces tourelles abritent les escaliers. Sur ta gauche, au-dessus des toits, la vieille tour de la muraille romaine : j'ai bâti ma maison sur les remparts mêmes de la ville. Entre dans la grande salle, au fond de la cour.",
-  "text_en": "These little towers hold the staircases. On your left, above the roofs, the old tower of the Roman wall: I built my house on the very ramparts of the city. Go into the great hall, at the back of the courtyard."
+  "text": "Ces tourelles abritent les escaliers. Sur ta gauche, au-dessus des toits, une vieille tour de la muraille gallo-romaine : j'ai bâti ma maison sur les remparts mêmes de la ville. Entre dans la grande salle, au fond de la cour.",
+  "text_en": "These little towers hold the staircases. On your left, above the roofs, an old tower of the Gallo-Roman wall: I built my house on the very ramparts of the city. Go into the great hall, at the back of the courtyard.",
+  "status": "attested",
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  },
  {
   "id": "04_salle",
   "zone": "SalleDesFestins",
   "text": "Voici la salle des festins. Approche-toi de la cheminée : la pierre est sculptée comme un château fort, avec ses tours et ses guetteurs. Là-haut, sur la tribune, les musiciens jouent pour mes invités.",
-  "text_en": "This is the banquet hall. Come closer to the fireplace: the stone is carved like a fortress, with its towers and its watchmen. Up there, in the gallery, the musicians play for my guests."
+  "text_en": "This is the banquet hall. Come closer to the fireplace: the stone is carved like a fortress, with its towers and its watchmen. Up there, in the gallery, the musicians play for my guests.",
+  "status": "interpretation (cheminee reconstituee en 1940, tribune retablie)",
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  },
  {
   "id": "05_commerce",
   "zone": "SalleDesFestins",
-  "text": "Sur cette table, il y a des épices, de la soie et des fruits venus d'Orient. Mes galères traversent la mer, d'Alexandrie jusqu'à Montpellier. C'est ce commerce qui a payé chaque pierre de ce palais. La chapelle t'attend, par la porte sur ta droite.",
-  "text_en": "On this table there are spices, silk and fruit from the East. My galleys cross the sea, from Alexandria to Montpellier. This trade paid for every stone of this palace. The chapel is waiting for you, through the door on your right."
+  "text": "Sur cette table, il y a des épices, de la soie et des fruits venus d'Orient. Mes galères traversent la mer, des ports du Levant jusqu'à Montpellier. C'est ce commerce qui a payé chaque pierre de ce palais. La chapelle t'attend, par la porte sur ta droite.",
+  "text_en": "On this table there are spices, silk and fruit from the East. My galleys cross the sea, from the ports of the Levant to Montpellier. This trade paid for every stone of this palace. The chapel is waiting for you, through the door on your right.",
+  "status": "attested + reconstruction (table)",
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  },
  {
   "id": "06_chapelle",
   "zone": "Chapelle",
-  "text": "Voici ma chapelle. Lève les yeux : des anges veillent sous un ciel d'étoiles. Et ce vitrail montre une galère, comme celles qui ont fait ma fortune.",
-  "text_en": "This is my chapel. Look up: angels keep watch beneath a sky of stars. And this stained glass window shows a galley, like the ones that made my fortune."
+  "text": "Voici ma chapelle. Lève les yeux : des anges veillent sous un ciel d'étoiles. Mes peintres n'ont pas encore fini leur ouvrage.",
+  "text_en": "This is my chapel. Look up: angels keep watch beneath a sky of stars. My painters have not yet finished their work.",
+  "status": "attested",
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  },
  {
   "id": "07_final",
   "zone": "Chapelle",
-  "text": "Un an plus tard, le roi me fera arrêter, et je ne reverrai jamais ce palais. Mais lui est toujours debout, à Bourges. Merci de ta visite, voyageur. À vaillants coeurs, rien d'impossible.",
-  "text_en": "A year from now, the king will have me arrested, and I will never see this palace again. But it still stands, in Bourges. Thank you for your visit, traveller. To valiant hearts, nothing is impossible."
+  "text": "Un an plus tard, le roi me fera arrêter, et je ne profiterai guère de ce palais. Mais lui est toujours debout, à Bourges. Merci de ta visite, voyageur. À vaillants coeurs, rien d'impossible.",
+  "text_en": "A year from now, the king will have me arrested, and I will hardly enjoy this palace. But it still stands, in Bourges. Thank you for your visit, traveller. To valiant hearts, nothing is impossible.",
+  "status": "attested",
+  "sources": "Docs/HISTORICAL_SOURCE_REGISTER.md"
  }
 ]

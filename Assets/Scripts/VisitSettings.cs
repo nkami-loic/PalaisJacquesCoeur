@@ -13,6 +13,8 @@ public static class VisitSettings
     public static bool Subtitles { get => PlayerPrefs.GetInt("subtitles", 1) == 1; set => Set("subtitles", value ? 1 : 0); }
     public static bool GuideVisible { get => PlayerPrefs.GetInt("guide", 1) == 1; set => Set("guide", value ? 1 : 0); }
     public static float VoiceVolume { get => PlayerPrefs.GetFloat("voiceVol", 1f); set => SetF("voiceVol", value); }
+    /// Sur Quest : la visite commence dans ta piece (passthrough), un portail s'ouvre vers 1450.
+    public static bool MixedRealityPortal { get => PlayerPrefs.GetInt("portal", 1) == 1; set => Set("portal", value ? 1 : 0); }
     public static float AmbientVolume { get => PlayerPrefs.GetFloat("ambientVol", 0.8f); set => SetF("ambientVol", value); }
 
     /// Visite en pause (menu ouvert).

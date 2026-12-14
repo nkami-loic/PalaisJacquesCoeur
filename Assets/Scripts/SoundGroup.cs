@@ -9,6 +9,9 @@ public class SoundGroup : MonoBehaviour
 
     /// Volume propre de la source, avant le reglage du visiteur.
     public float BaseVolume { get; set; }
+
+    /// Baisse des ambiances (musique, feu, vent) pendant que le guide parle : voir AudioDucker.
+    public static float AmbientDuck = 1f;
     AudioSource source;
 
     void Awake()
@@ -19,6 +22,6 @@ public class SoundGroup : MonoBehaviour
 
     void Update()
     {
-        source.volume = BaseVolume * (kind == Kind.Voice ? VisitSettings.VoiceVolume : VisitSettings.AmbientVolume);
+        source.volume = BaseVolume * (kind == Kind.Voice ? VisitSettings.VoiceVolume : VisitSettings.AmbientVolume * AmbientDuck);
     }
 }

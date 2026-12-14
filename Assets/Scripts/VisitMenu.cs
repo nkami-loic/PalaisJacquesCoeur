@@ -181,13 +181,13 @@ public class VisitMenu : MonoBehaviour
         canvas.worldCamera = head.GetComponent<Camera>();
         canvas.sortingOrder = 200;
         var rect = (RectTransform)go.transform;
-        rect.sizeDelta = new Vector2(1000, 1180);
+        rect.sizeDelta = new Vector2(1000, 1270);
         rect.localScale = Vector3.one * 0.001f;
 
-        var bg = Rect("Fond", rect, Vector2.zero, new Vector2(1000, 1180));
+        var bg = Rect("Fond", rect, Vector2.zero, new Vector2(1000, 1270));
         bg.gameObject.AddComponent<Image>().color = Panel;
 
-        float y = 530;
+        float y = 575;
         title = Text(rect, new Vector2(0, y), new Vector2(940, 70), 52, Gold);
         labels.Add((title, () => VisitSettings.T("Pause — Palais Jacques-Cœur", "Pause — Jacques Coeur's Palace")));
 
@@ -207,6 +207,10 @@ public class VisitMenu : MonoBehaviour
             () => VisitSettings.Seated = !VisitSettings.Seated);
         Btn(rect, new Vector2(235, y), 450, () => VisitSettings.T("Guide visible : ", "Show guide: ") + YesNo(VisitSettings.GuideVisible),
             () => VisitSettings.GuideVisible = !VisitSettings.GuideVisible);
+
+        y -= 90;
+        Btn(rect, new Vector2(0, y), 920, () => VisitSettings.T("Portail en réalité mixte au démarrage (Quest) : ", "Mixed reality portal at start (Quest): ")
+            + YesNo(VisitSettings.MixedRealityPortal), () => VisitSettings.MixedRealityPortal = !VisitSettings.MixedRealityPortal, 32);
 
         y -= 100;
         VolumeRow(rect, new Vector2(-235, y), () => VisitSettings.T("Voix ", "Voice ") + Percent(VisitSettings.VoiceVolume),
@@ -232,7 +236,7 @@ public class VisitMenu : MonoBehaviour
         answer = Text(rect, new Vector2(0, y), new Vector2(920, 230), 30, Linen);
         answer.alignment = TextAlignmentOptions.Top;
 
-        help = Text(rect, new Vector2(0, -555), new Vector2(940, 50), 28, new Color(Linen.r, Linen.g, Linen.b, 0.7f));
+        help = Text(rect, new Vector2(0, -600), new Vector2(940, 50), 28, new Color(Linen.r, Linen.g, Linen.b, 0.7f));
         labels.Add((help, () => VisitSettings.T("Bouton Menu de la manette gauche : ouvrir / fermer ce menu",
             "Left controller Menu button: open / close this menu")));
         Refresh();
@@ -246,12 +250,12 @@ public class VisitMenu : MonoBehaviour
         c.renderMode = RenderMode.WorldSpace;
         c.sortingOrder = 150;
         var rect = (RectTransform)hint.transform;
-        rect.sizeDelta = new Vector2(900, 90);
+        rect.sizeDelta = new Vector2(1000, 130);
         rect.localScale = Vector3.one * 0.001f;
         rect.gameObject.AddComponent<Image>().color = new Color(Panel.r, Panel.g, Panel.b, 0.75f);
-        var t = Text(rect, Vector2.zero, new Vector2(880, 80), 34, Linen);
-        t.text = VisitSettings.T("Bouton Menu de la manette gauche : réglages et questions",
-            "Left controller Menu button: settings and questions");
+        var t = Text(rect, Vector2.zero, new Vector2(980, 120), 32, Linen);
+        t.text = VisitSettings.T("Bouton Menu de la manette gauche : réglages et questions\nVise un point doré et appuie sur la gâchette : Jacques Cœur te raconte",
+            "Left controller Menu button: settings and questions\nAim at a golden dot and pull the trigger: Jacques Coeur tells you about it");
         hintUntil = 12f;
     }
 

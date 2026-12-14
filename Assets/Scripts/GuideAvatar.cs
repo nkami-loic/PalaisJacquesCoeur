@@ -19,6 +19,8 @@ public class GuideAvatar : MonoBehaviour
     public Transform restingArm;
     public AudioSource voice;
     public Stop[] stops;
+    public Transform mouth;
+    public Transform[] eyes;
     [SerializeField] float turnSpeed = 4f;
     [SerializeField] float vanishTime = 0.35f;
 
@@ -30,6 +32,8 @@ public class GuideAvatar : MonoBehaviour
     Vector3 targetPos;
     bool moving;
     float talk;
+    Vector3 mouthRest, eyeRest;
+    float nextBlink, blinkStart = -1f;
 
     void Start()
     {
@@ -37,6 +41,9 @@ public class GuideAvatar : MonoBehaviour
         headRest = head.localRotation;
         pointRest = pointingArm.localRotation;
         restRest = restingArm.localRotation;
+        if (mouth != null) mouthRest = mouth.localScale;
+        if (eyes != null && eyes.Length > 0) eyeRest = eyes[0].localScale;
+        nextBlink = Time.time + 1.5f;
         if (stops.Length > 0) transform.position = stops[0].position;
         targetPos = transform.position;
     }
@@ -96,7 +103,28 @@ public class GuideAvatar : MonoBehaviour
         else if (guide.Speaking)
             armTarget = pointRest * Quaternion.Euler(-35f - talk * 15f, 0, -10f);
         pointingArm.localRotation = Quaternion.Slerp(pointingArm.localRotation, armTarget, Time.deltaTime * 3f);
-        restingArm.localRotation = restRest * Quaternion.Euler(Mathf.Sin(t * 1.1f) * 3f, 0, 0);
+        // L'autre main accompagne la parole (gestes amples sur les syllabes fortes).
+        var restTarget = restRest * Quaternion.Euler(Mathf.Sin(t * 1.1f) * 3f, 0, 0);
+        if (guide.Speaking && !moving)
+            restTarget = restRest * Quaternion.Euler(-20f - talk * 30f + Mathf.Sin(t * 2.3f) * 8f, 0, 12f + talk * 10f);
+        restingArm.localRotation = Quaternion.Slerp(restingArm.localRotation, restTarget, Time.deltaTime * 4f);
+
+        // Levres : la bouche s'ouvre avec le volume de la voix.
+        if (mouth != null)
+        {
+            var m = mouthRest;
+            mouth.localScale = new Vector3(m.x * (1f - talk * 0.25f), m.y * (1f + talk * 5f), m.z);
+        }
+
+        // Clignements des yeux, irreguliers.
+        if (eyes != null && eyes.Length > 0)
+        {
+            if (t >= nextBlink) { blinkStart = t; nextBlink = t + Random.Range(2.2f, 5.5f); }
+            float b = Mathf.Clamp01((t - blinkStart) / 0.14f);
+            float open = b >= 1f ? 1f : Mathf.Abs(b * 2f - 1f);
+            foreach (var e in eyes)
+                e.localScale = new Vector3(eyeRest.x, eyeRest.y * Mathf.Max(0.1f, open), eyeRest.z);
+        }
 
         // Respiration.
         if (!moving) transform.position = targetPos + Vector3.up * Mathf.Sin(t * 1.6f) * 0.006f;

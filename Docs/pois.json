@@ -1,0 +1,42 @@
+[
+ {
+  "id": "p1_devise",
+  "target": "Devise au-dessus de la porte de la cour",
+  "text": "Ma devise : à vaillants coeurs, rien d'impossible. Elle est sculptée dans la pierre de ma maison, au milieu de mes coeurs et de mes coquilles.",
+  "text_en": "My motto: to valiant hearts, nothing is impossible. It is carved in the stone of my house, among my hearts and my shells.",
+  "note": "(Dans le palais réel, elle orne la balustrade de la porte du pavillon d'entrée.)",
+  "note_en": "(In the real palace, it decorates the balustrade of the entrance pavilion door.)",
+  "status": "attested",
+  "sources": "source-cmn-001, source-wiki-palais (Ribault 2001)"
+ },
+ {
+  "id": "p2_cheminee",
+  "target": "Manteau de la cheminée",
+  "text": "Regarde le manteau de ma cheminée : un château fort, avec ses tours, ses créneaux et ses guetteurs.",
+  "text_en": "Look at the mantel of my fireplace: a fortified castle, with its towers, its battlements and its watchmen.",
+  "note": "(Aujourd'hui : cheminée détruite vers 1820, reconstituée en 1940.)",
+  "note_en": "(Today: destroyed around 1820, reconstructed in 1940.)",
+  "status": "interpretation",
+  "sources": "source-wiki-palais"
+ },
+ {
+  "id": "p3_tribune",
+  "target": "Tribune des musiciens",
+  "text": "Là-haut, sur cette tribune, prennent place mes musiciens : quatre ou cinq, pas davantage.",
+  "text_en": "Up there, on this gallery, sit my musicians: four or five of them, no more.",
+  "note": "(La tribune actuelle a été rétablie lors des restaurations.)",
+  "note_en": "(The present gallery was restored.)",
+  "status": "interpretation",
+  "sources": "source-wiki-palais (Erlande-Brandenburg 2004)"
+ },
+ {
+  "id": "p4_anges",
+  "target": "Anges de la voûte de la chapelle",
+  "text": "Regarde mes anges, là-haut : ils tiennent des banderoles, où sont écrits des versets en l’honneur de la Vierge.",
+  "text_en": "My angels hold scrolls, on which verses honouring the Virgin are written.",
+  "note": "",
+  "note_en": "",
+  "status": "attested (secondaire)",
+  "sources": "source-herodote-001"
+ }
+]

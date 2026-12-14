@@ -19,7 +19,7 @@ os.makedirs(TMP, exist_ok=True)
 
 
 def items():
-    for name in ("narration.json", "questions.json"):
+    for name in ("narration.json", "questions.json", "pois.json"):
         for entry in json.load(io.open(os.path.join(ROOT, "Docs", name), encoding="utf-8")):
             yield entry["id"], "fr", entry["text"]
             yield entry["id"] + "_en", "en", entry["text_en"]

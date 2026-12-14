@@ -96,3 +96,14 @@ https://www.herodote.net/La_demeure_magnifique_de_Jacques_Coeur-synthese-3543-45
 - Confirmer les points de fiabilité « moyenne » dans les ouvrages cités (Ribault 2001, Roussel 1965, Guillot 2008).
 - Faire relire les textes par le service culturel du monument.
 - Vérifier les droits avant de reproduire toute photo, tout plan ou tout texte long.
+
+## Points d'intérêt (Docs/pois.json), ajoutés le 14 décembre 2026
+| Point | Affirmation | Statut | Sources |
+|---|---|---|---|
+| p1_devise | Devise « A vaillans cuers riens impossible », sculptée parmi cœurs et coquilles | attested | cmn-001, wiki-palais (Ribault 2001) |
+| p2_cheminee | Manteau en château fort avec tours et guetteurs ; note : détruite vers 1820, reconstituée en 1940 | interpretation | wiki-palais |
+| p3_tribune | Tribune pour quatre ou cinq musiciens ; note : rétablie | interpretation | wiki-palais (Erlande-Brandenburg 2004) |
+| p4_anges | Anges portant des banderoles aux versets en l'honneur de la Vierge | attested (secondaire) | herodote-001 |
+
+Les invités du banquet sont une mise en scène (reconstruction) : aucune source ne décrit une fête précise en 1450.
+La coiffe en hennin de deux invitées suit la mode de la cour vers 1440-1480 (reconstruction).

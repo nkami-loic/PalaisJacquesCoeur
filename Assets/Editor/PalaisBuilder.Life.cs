@@ -33,6 +33,9 @@ public static partial class PalaisBuilder
 
         Musicians(life);
         Grabbables(life);
+        Guests(life);
+        ReverbZones(life);
+        MottoCarving(life);
 
         var music = Source("Musique", new Vector3(0, 5.2f, 12.4f), Clip("Ambiance/musique"), 0.55f, 0.85f, 3, 35, life);
         music.priority = 32;
@@ -95,6 +98,14 @@ public static partial class PalaisBuilder
         if (rig.GetComponent<SeatedMode>() == null) rig.gameObject.AddComponent<SeatedMode>();
         Avatar(life, guide, cam.transform);
         Menu(life, cam.transform);
+        PointsOfInterest(life, guide);
+
+        // Les voix restent seches (comprehension) ; la musique et les ambiances baissent quand on parle.
+        var answers = Object.FindFirstObjectByType<VisitMenu>().answerVoice;
+        guide.voice.bypassReverbZones = true;
+        answers.bypassReverbZones = true;
+        guideGo.AddComponent<AudioDucker>().voices = new[] { guide.voice, answers };
+        Portal(rig);
     }
 
     static AudioClip OptionalClip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioRoot}/{name}.wav");
@@ -177,6 +188,8 @@ public static partial class PalaisBuilder
         avatar.pointingArm = right;
         avatar.restingArm = left;
         avatar.voice = guide.voice;
+        avatar.mouth = headPivot.Find("Bouche");
+        avatar.eyes = headPivot.Cast<Transform>().Where(c => c.name == "Oeil").ToArray();
         var courtyard = new Vector3(1.4f, 0, -6.2f);
         var hall = new Vector3(-2.6f, 0, 16.2f);
         var table = new Vector3(3.7f, 0, 18.2f);
@@ -293,6 +306,7 @@ public static partial class PalaisBuilder
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         var grab = go.AddComponent<XRGrabInteractable>();
         grab.useDynamicAttach = true;
+        go.AddComponent<GrabHaptics>();
     }
 
     static void Subtitles(VisitGuide guide, Transform cam)

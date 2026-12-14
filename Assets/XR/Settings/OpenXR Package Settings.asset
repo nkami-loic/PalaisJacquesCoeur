@@ -36,41 +36,41 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: 3803802752931548570}
-  - {fileID: -5629243903733871045}
-  - {fileID: -1171834213207941334}
-  - {fileID: 5292822499792671743}
-  - {fileID: 3801426036473100048}
+  - {fileID: 3135236564759274839}
   - {fileID: 5213726528696453465}
-  - {fileID: 7889188893193174432}
-  - {fileID: 5216992507763532031}
-  - {fileID: 8422207560413604164}
-  - {fileID: -7169292760231653641}
-  - {fileID: -7667557953811642947}
-  - {fileID: -1157746179819345518}
-  - {fileID: 6393235815802110320}
-  - {fileID: -79524132379443893}
-  - {fileID: -21710282711955234}
-  - {fileID: -3780900150675485038}
-  - {fileID: -6868531700487970092}
-  - {fileID: 8436339109811744557}
-  - {fileID: -7289768966994405620}
-  - {fileID: -1315417591121734072}
-  - {fileID: -8246925815813161960}
   - {fileID: 560513909611468303}
-  - {fileID: 8009976025188560434}
-  - {fileID: 5817673466766719364}
+  - {fileID: -1171834213207941334}
+  - {fileID: -79524132379443893}
+  - {fileID: -7667557953811642947}
+  - {fileID: 8436339109811744557}
+  - {fileID: 7889188893193174432}
+  - {fileID: -7289768966994405620}
+  - {fileID: -1157746179819345518}
+  - {fileID: -8246925815813161960}
+  - {fileID: 3801426036473100048}
+  - {fileID: 8422207560413604164}
+  - {fileID: -3780900150675485038}
+  - {fileID: 5216992507763532031}
+  - {fileID: 8041619722401179253}
+  - {fileID: -5268309613403580385}
+  - {fileID: -6437121633375882846}
   - {fileID: -6426286485084818761}
   - {fileID: -7038951013017676327}
-  - {fileID: 8041619722401179253}
-  - {fileID: -8342917746144665531}
-  - {fileID: -6437121633375882846}
-  - {fileID: -5268309613403580385}
-  - {fileID: 3135236564759274839}
-  - {fileID: -1030651732631673863}
-  - {fileID: 6812018630087387552}
   - {fileID: 4568137305349844317}
+  - {fileID: -8342917746144665531}
   - {fileID: -771611081504360611}
+  - {fileID: -1030651732631673863}
+  - {fileID: 8009976025188560434}
+  - {fileID: 5817673466766719364}
+  - {fileID: 6812018630087387552}
+  - {fileID: -7169292760231653641}
+  - {fileID: -1315417591121734072}
+  - {fileID: -5629243903733871045}
+  - {fileID: -6868531700487970092}
+  - {fileID: 5292822499792671743}
+  - {fileID: 3803802752931548570}
+  - {fileID: -21710282711955234}
+  - {fileID: 6393235815802110320}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -427,7 +427,7 @@ MonoBehaviour:
     m_List: 00000000
   m_depthSubmissionMode: 0
   m_spacewarpMotionVectorTextureFormat: 0
-  m_optimizeBufferDiscards: 0
+  m_optimizeBufferDiscards: 1
   m_symmetricProjection: 0
   m_optimizeMultiviewRenderRegions: 0
   m_multiviewRenderRegionsOptimizationMode: 0
@@ -560,7 +560,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e567abbf4d944210acb6315178bb015, type: 3}
   m_Name: ARCameraFeature Android
   m_EditorClassIdentifier: Unity.XR.MetaOpenXR::UnityEngine.XR.OpenXR.Features.Meta.ARCameraFeature
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 'Meta Quest: Camera (Passthrough)'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-camera
@@ -1272,7 +1272,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 323d71788dcf5ca4b9cb3c4a90e38335, type: 3}
   m_Name: OpenXRLifeCycleFeature Android
   m_EditorClassIdentifier: Unity.XR.MetaOpenXR::UnityEngine.XR.OpenXR.Features.Meta.OpenXRLifeCycleFeature
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 
   version: 0.1.0
   featureIdInternal: MetaOpenXR-OpenXRLifeCycle
@@ -1340,7 +1340,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 076937beb8763d94790d2e9cc1248ac8, type: 3}
   m_Name: ARSessionFeature Android
   m_EditorClassIdentifier: Unity.XR.MetaOpenXR::UnityEngine.XR.OpenXR.Features.Meta.ARSessionFeature
-  m_enabled: 0
+  m_enabled: 1
   nameUi: 'Meta Quest: Session'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-session

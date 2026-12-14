@@ -73,17 +73,26 @@ public class VisitGuide : MonoBehaviour
         if (lines[next].zone <= ReachedZone)
         {
             CurrentLine = next;
-            StartCoroutine(Say(lines[next++]));
+            StartCoroutine(Say(lines[next++], true));
         }
     }
 
-    IEnumerator Say(Line line)
+    /// Fait parler le guide sur un detail vise par le visiteur (point d'interet).
+    /// Refuse si le guide parle deja ; note = precision affichee seulement en sous-titre.
+    public bool SayExtra(Line line)
+    {
+        if (speaking || VisitSettings.Paused) return false;
+        StartCoroutine(Say(line, false));
+        return true;
+    }
+
+    IEnumerator Say(Line line, bool narration)
     {
         speaking = true;
         bool en = VisitSettings.English && line.clipEn != null;
         voice.clip = en ? line.clipEn : line.clip;
         voice.Play();
-        bool last = next >= lines.Length;
+        bool last = narration && next >= lines.Length;
         if (last && finale != null) finale.Begin();
 
         // Les phrases defilent au rythme de la voix (proportionnel a leur longueur).

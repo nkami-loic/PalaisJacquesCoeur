@@ -9,6 +9,9 @@ public class HeadClipFade : MonoBehaviour
     [SerializeField] float radius = 0.1f;
     [SerializeField] float fadeSpeed = 6f;
 
+    /// Fondu au noir demande par une transition (portail), en plus de celui des murs.
+    public static float Extra;
+
     readonly Collider[] hits = new Collider[8];
     float alpha;
 
@@ -24,7 +27,8 @@ public class HeadClipFade : MonoBehaviour
             inside = true;
         }
         alpha = Mathf.MoveTowards(alpha, inside ? 1f : 0f, fadeSpeed * Time.unscaledDeltaTime);
-        veil.color = new Color(0, 0, 0, alpha);
-        veil.enabled = alpha > 0.001f;
+        float a = Mathf.Max(alpha, Extra);
+        veil.color = new Color(0, 0, 0, a);
+        veil.enabled = a > 0.001f;
     }
 }

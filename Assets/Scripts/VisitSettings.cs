@@ -1,0 +1,26 @@
+using UnityEngine;
+
+/// Reglages du visiteur, gardes d'une visite a l'autre (PlayerPrefs).
+public static class VisitSettings
+{
+    public enum Lang { Fr = 0, En = 1 }
+
+    public static event System.Action Changed;
+
+    public static Lang Language { get => (Lang)PlayerPrefs.GetInt("lang", 0); set => Set("lang", (int)value); }
+    public static bool English => Language == Lang.En;
+    public static bool Seated { get => PlayerPrefs.GetInt("seated", 0) == 1; set => Set("seated", value ? 1 : 0); }
+    public static bool Subtitles { get => PlayerPrefs.GetInt("subtitles", 1) == 1; set => Set("subtitles", value ? 1 : 0); }
+    public static bool GuideVisible { get => PlayerPrefs.GetInt("guide", 1) == 1; set => Set("guide", value ? 1 : 0); }
+    public static float VoiceVolume { get => PlayerPrefs.GetFloat("voiceVol", 1f); set => SetF("voiceVol", value); }
+    public static float AmbientVolume { get => PlayerPrefs.GetFloat("ambientVol", 0.8f); set => SetF("ambientVol", value); }
+
+    /// Visite en pause (menu ouvert).
+    public static bool Paused { get; set; }
+
+    /// Choisit le texte selon la langue.
+    public static string T(string fr, string en) => English ? en : fr;
+
+    static void Set(string key, int v) { PlayerPrefs.SetInt(key, v); PlayerPrefs.Save(); Changed?.Invoke(); }
+    static void SetF(string key, float v) { PlayerPrefs.SetFloat(key, Mathf.Clamp01(v)); PlayerPrefs.Save(); Changed?.Invoke(); }
+}

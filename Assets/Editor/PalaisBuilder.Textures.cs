@@ -158,6 +158,7 @@ public static partial class PalaisBuilder
         linen = Lit("Lin", Palette.Linen);
         gold = Lit("Or", Palette.Gold, null, null, 0.55f, 0.6f, Shade(Palette.Gold, .08f));
         red = Lit("Rouge", Palette.Red, null, null, 0.2f);
+        blue = Lit("Bleu", Palette.Blue, null, null, 0.25f);
         iron = Lit("Fer", new Color(.06f, .055f, .05f), null, null, 0.3f, 0.5f);
 
         var leadGlass = Save("vitre", Paint((u, v) =>

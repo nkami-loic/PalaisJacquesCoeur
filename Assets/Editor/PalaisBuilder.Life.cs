@@ -19,8 +19,10 @@ public static partial class PalaisBuilder
     static readonly List<Vector3> grabSpots = new();
     static Vector3 hearth;
 
-    [System.Serializable] class NarrationLine { public string id, zone, text; }
+    [System.Serializable] class NarrationLine { public string id, zone, text, text_en; }
     [System.Serializable] class Narration { public NarrationLine[] l; }
+    [System.Serializable] class QuestionData { public string id, question, question_en, text, text_en; }
+    [System.Serializable] class Questions { public QuestionData[] l; }
 
     static void Life()
     {
@@ -67,6 +69,7 @@ public static partial class PalaisBuilder
         guide.head = cam.transform;
         guide.voice = Source("Voix", Vector3.zero, null, 1f, 0, 1, 10, guideGo.transform, false);
         guide.voice.priority = 0;
+        guide.voice.GetComponent<SoundGroup>().kind = SoundGroup.Kind.Voice;
         guide.wind = Source("Vent", Vector3.zero, Clip("Ambiance/vent"), 0.35f, 0, 1, 10, guideGo.transform);
         guide.finale = finale;
         guide.zones = new[]
@@ -80,12 +83,113 @@ public static partial class PalaisBuilder
         guide.lines = narration.l.Select(n => new VisitGuide.Line
         {
             clip = Clip("Voix/" + n.id),
+            clipEn = OptionalClip("Voix/" + n.id + "_en"),
             text = n.text,
+            textEn = n.text_en,
             zone = zoneNames.IndexOf(n.zone),
         }).ToArray();
         Subtitles(guide, cam.transform);
         guideGo.AddComponent<LightBudget>().head = cam.transform;
         ComfortVignette(rig, cam.transform);
+        if (rig.GetComponent<SeatedMode>() == null) rig.gameObject.AddComponent<SeatedMode>();
+        Avatar(life, guide, cam.transform);
+        Menu(life, cam.transform);
+    }
+
+    static AudioClip OptionalClip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioRoot}/{name}.wav");
+
+    /// Menu pause : reglages et questions au guide (reponses enregistrees).
+    static void Menu(Transform life, Transform cam)
+    {
+        if (Object.FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+            new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem),
+                typeof(UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule));
+        var go = new GameObject("Menu");
+        go.transform.SetParent(life);
+        go.SetActive(false);
+        var menu = go.AddComponent<VisitMenu>();
+        menu.head = cam;
+        menu.answerVoice = Source("VoixReponses", Vector3.zero, null, 1f, 0, 1, 10, go.transform, false);
+        menu.answerVoice.ignoreListenerPause = true;
+        menu.answerVoice.priority = 0;
+        menu.answerVoice.GetComponent<SoundGroup>().kind = SoundGroup.Kind.Voice;
+        var data = JsonUtility.FromJson<Questions>("{\"l\":" + File.ReadAllText("Docs/questions.json") + "}");
+        menu.questions = data.l.Select(q => new VisitMenu.Question
+        {
+            question = q.question, questionEn = q.question_en,
+            text = q.text, textEn = q.text_en,
+            clip = OptionalClip("Voix/" + q.id), clipEn = OptionalClip("Voix/" + q.id + "_en"),
+        }).ToArray();
+        go.SetActive(true);
+    }
+
+    /// Jacques Coeur en personne, stylise comme les musiciens : robe longue, chaperon rouge, bras articules.
+    static void Avatar(Transform life, VisitGuide guide, Transform cam)
+    {
+        var fig = new GameObject("AvatarGuide").transform;
+        fig.SetParent(life);
+        var previous = zone;
+        zone = fig;
+        Cone("Robe", Vector3.zero, 0.36f, 1.45f, 12, blue);
+        Cylinder("Fourrure", new Vector3(0, 0, 0), 0.37f, 0.08f, 12, linen, false);
+        Cylinder("Ceinture", new Vector3(0, 0.92f, 0), 0.2f, 0.06f, 12, gold, false);
+        Sphere("Torse", new Vector3(0, 1.08f, 0), new Vector3(0.38f, 0.62f, 0.3f), blue);
+        Sphere("Epaules", new Vector3(0, 1.3f, 0), new Vector3(0.46f, 0.2f, 0.3f), blue);
+        Box("Bourse", new Vector3(0.12f, 0.82f, 0.15f), new Vector3(0.09f, 0.12f, 0.04f), red, 1f, false);
+        Cylinder("Col", new Vector3(0, 1.32f, 0), 0.1f, 0.12f, 10, linen, false);
+        var headPivot = new GameObject("Tete").transform;
+        headPivot.SetParent(fig, false);
+        headPivot.localPosition = new Vector3(0, 1.45f, 0);
+        zone = headPivot;
+        Sphere("Visage", new Vector3(0, 0.13f, 0), new Vector3(0.24f, 0.28f, 0.25f), linen);
+        foreach (float sx in new[] { -0.045f, 0.045f })
+            Sphere("Oeil", new Vector3(sx, 0.16f, 0.112f), new Vector3(0.03f, 0.022f, 0.015f), iron);
+        Sphere("Nez", new Vector3(0, 0.12f, 0.125f), new Vector3(0.035f, 0.05f, 0.04f), linen);
+        Box("Bouche", new Vector3(0, 0.065f, 0.112f), new Vector3(0.05f, 0.008f, 0.01f), red, 1f, false);
+        Sphere("Chaperon", new Vector3(0, 0.27f, -0.01f), new Vector3(0.32f, 0.15f, 0.32f), red);
+        Sphere("Bourrelet", new Vector3(0, 0.22f, 0), new Vector3(0.34f, 0.09f, 0.34f), red);
+        var tail = Cone("Cornette", new Vector3(0.1f, 0.25f, -0.12f), 0.06f, 0.45f, 8, red);
+        tail.transform.localRotation = Quaternion.Euler(-150, 0, 20);
+        zone = fig;
+        Transform Arm(string name, float side)
+        {
+            var pivot = new GameObject(name).transform;
+            pivot.SetParent(fig, false);
+            pivot.localPosition = new Vector3(0.2f * side, 1.3f, 0);
+            pivot.localRotation = Quaternion.Euler(0, 0, 5 * side);
+            zone = pivot;
+            Cylinder("Manche", new Vector3(0, -0.56f, 0), 0.065f, 0.56f, 8, blue, false);
+            Cylinder("Poignet", new Vector3(0, -0.6f, 0), 0.07f, 0.06f, 8, linen, false);
+            Sphere("Main", new Vector3(0, -0.66f, 0), Vector3.one * 0.09f, linen);
+            zone = fig;
+            return pivot;
+        }
+        var right = Arm("BrasDroit", 1);
+        var left = Arm("BrasGauche", -1);
+        zone = previous;
+        foreach (var r in fig.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        var avatar = fig.gameObject.AddComponent<GuideAvatar>();
+        avatar.guide = guide;
+        avatar.visitor = cam;
+        avatar.head = headPivot;
+        avatar.pointingArm = right;
+        avatar.restingArm = left;
+        avatar.voice = guide.voice;
+        var courtyard = new Vector3(1.4f, 0, -6.2f);
+        var hall = new Vector3(-2.6f, 0, 16.2f);
+        var table = new Vector3(3.7f, 0, 18.2f);
+        var chapel = new Vector3(10.9f, 0, 22.2f);
+        avatar.stops = new[]
+        {
+            new GuideAvatar.Stop { position = courtyard },
+            new GuideAvatar.Stop { position = courtyard, point = true, pointAt = new Vector3(0, 5, 11) },
+            new GuideAvatar.Stop { position = courtyard, point = true, pointAt = new Vector3(-14.5f, 12, -3) },
+            new GuideAvatar.Stop { position = hall, point = true, pointAt = new Vector3(-6, 2.4f, 19.6f) },
+            new GuideAvatar.Stop { position = table, point = true, pointAt = new Vector3(1.2f, 0.9f, 19.6f) },
+            new GuideAvatar.Stop { position = chapel, point = true, pointAt = new Vector3(9.6f, 6.2f, 22.5f) },
+            new GuideAvatar.Stop { position = chapel },
+        };
     }
 
     static void ImportAudio()
@@ -130,6 +234,7 @@ public static partial class PalaisBuilder
         a.minDistance = minDistance;
         a.maxDistance = maxDistance;
         a.dopplerLevel = 0;
+        go.AddComponent<SoundGroup>();
         return a;
     }
 

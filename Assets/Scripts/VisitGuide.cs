@@ -9,8 +9,8 @@ public class VisitGuide : MonoBehaviour
     [System.Serializable]
     public class Line
     {
-        public AudioClip clip;
-        [TextArea] public string text;
+        public AudioClip clip, clipEn;
+        [TextArea] public string text, textEn;
         public int zone;
     }
 
@@ -41,11 +41,16 @@ public class VisitGuide : MonoBehaviour
     /// Lieu le plus avance atteint (les repliques ne reviennent jamais en arriere).
     public int ReachedZone { get; private set; }
     public bool Finished => next >= lines.Length && !speaking;
+    /// Replique en cours ou derniere dite (-1 avant la premiere).
+    public int CurrentLine { get; private set; } = -1;
+    public bool Speaking => speaking;
+    SoundGroup windGroup;
 
     void Start()
     {
         startTime = Time.time;
         subtitlePanel.SetActive(false);
+        if (wind != null) windGroup = wind.GetComponent<SoundGroup>();
     }
 
     int CurrentZone()
@@ -61,27 +66,32 @@ public class VisitGuide : MonoBehaviour
         int zone = CurrentZone();
         if (zone > ReachedZone) ReachedZone = zone;
 
-        if (wind != null)
-            wind.volume = Mathf.MoveTowards(wind.volume, zone == 0 ? windInCourtyard : windIndoors, Time.deltaTime * 0.2f);
+        if (windGroup != null)
+            windGroup.BaseVolume = Mathf.MoveTowards(windGroup.BaseVolume, zone == 0 ? windInCourtyard : windIndoors, Time.deltaTime * 0.2f);
 
         if (speaking || next >= lines.Length || Time.time - startTime < startDelay) return;
-        if (lines[next].zone <= ReachedZone) StartCoroutine(Say(lines[next++]));
+        if (lines[next].zone <= ReachedZone)
+        {
+            CurrentLine = next;
+            StartCoroutine(Say(lines[next++]));
+        }
     }
 
     IEnumerator Say(Line line)
     {
         speaking = true;
-        voice.clip = line.clip;
+        bool en = VisitSettings.English && line.clipEn != null;
+        voice.clip = en ? line.clipEn : line.clip;
         voice.Play();
         bool last = next >= lines.Length;
         if (last && finale != null) finale.Begin();
 
         // Les phrases defilent au rythme de la voix (proportionnel a leur longueur).
-        var sentences = SplitSentences(line.text);
+        var sentences = SplitSentences(en ? line.textEn : line.text);
         int total = 0;
         foreach (var s in sentences) total += s.Length;
-        float length = line.clip != null ? line.clip.length : 4f;
-        subtitlePanel.SetActive(true);
+        float length = voice.clip != null ? voice.clip.length : 4f;
+        subtitlePanel.SetActive(VisitSettings.Subtitles);
         foreach (var s in sentences)
         {
             subtitle.text = s;

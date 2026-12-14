@@ -15,7 +15,7 @@ public static partial class PalaisBuilder
     const string ScenePath = "Assets/Scenes/Palais1450.unity";
 
     static Material stone, stoneDark, cobble, slate, wood, tiles, plaster, linen, gold, red, iron,
-        glassWarm, stained, stainedShip, tapestry, banner, vault, flame, fire, star, moon;
+        glassWarm, stained, stainedShip, tapestry, banner, vault, flame, fire, star, moon, blue;
     static Transform zone;
 
     [MenuItem("Palais/Construire la scene")]

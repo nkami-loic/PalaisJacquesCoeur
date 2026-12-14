@@ -26,6 +26,7 @@ public static partial class PalaisBuilder
             Directory.CreateDirectory(d);
         AssetDatabase.Refresh();
 
+        musicians.Clear(); torchSpots.Clear(); grabSpots.Clear();
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         BuildMaterials();
 
@@ -35,6 +36,7 @@ public static partial class PalaisBuilder
         BuildZone("Ciel", NightSky);
         Lighting();
         Visitor();
+        Life();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -262,6 +264,7 @@ public static partial class PalaisBuilder
         for (int i = 0; i < 9; i++)
             Tongue(p + new Vector3(0.55f + (i % 2) * 0.2f, 0.22f, -1.1f + i * 0.275f), 0.3f + 0.22f * (i * 5 % 4) / 3f);
         Lamp(p + new Vector3(1.5f, 1.2f, 0), Palette.Flame, 14f, 11f, 0.3f);
+        hearth = p + new Vector3(0.8f, 0.6f, 0);
     }
 
     static void MusicianGallery(float z0)
@@ -272,7 +275,7 @@ public static partial class PalaisBuilder
             Box("Balustre", new Vector3(x, 4.9f, z0 + 1.55f), new Vector3(0.09f, 0.85f, 0.09f), wood, 1f, false);
         foreach (float x in new[] { -2.7f, 2.7f })
             Box("Console", new Vector3(x, 3.95f, z0 + 0.45f), new Vector3(0.3f, 0.6f, 0.9f), stone, 1f, false);
-        foreach (float x in new[] { -1.6f, 0f, 1.6f }) Figure(new Vector3(x, 4.45f, z0 + 0.8f), x == 0 ? red : slate);
+        foreach (float x in new[] { -1.6f, 0f, 1.6f }) musicians.Add((new Vector3(x, 4.45f, z0 + 0.8f), x == 0 ? red : slate));
     }
 
     static void Figure(Vector3 p, Material robe)
@@ -300,7 +303,8 @@ public static partial class PalaisBuilder
             foreach (float s in new[] { -0.45f, 0.45f })
             {
                 Cylinder("Assiette", new Vector3(x + s, 0.9f, z), 0.16f, 0.02f, 12, gold, false);
-                Cylinder("Gobelet", new Vector3(x + s * 0.55f, 0.9f, z + 0.25f), 0.05f, 0.17f, 8, gold, false);
+                if (z < 17.7f) grabSpots.Add(new Vector3(x + s * 0.55f, 0.93f, z + 0.25f));
+                else Cylinder("Gobelet", new Vector3(x + s * 0.55f, 0.9f, z + 0.25f), 0.05f, 0.17f, 8, gold, false);
             }
         for (float z = 16.6f; z <= 22.7f; z += 3f)
         {
@@ -461,6 +465,7 @@ public static partial class PalaisBuilder
         Tongue(tip + Vector3.up * 0.05f, 0.2f);
         Flames(tip + Vector3.up * 0.16f, new Vector3(0.08f, 0.02f, 0.08f), 0.38f, 40);
         Lamp(tip + outward * 0.3f + Vector3.up * 0.3f, Palette.Flame, 4.5f, 9f, 0.25f);
+        torchSpots.Add(tip + Vector3.up * 0.2f);
     }
 
     static void Candle(Vector3 p)
@@ -528,6 +533,7 @@ public static partial class PalaisBuilder
             new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(0.9f, 0.15f), new GradientAlphaKey(0, 1) });
         colors.color = g;
         go.GetComponent<ParticleSystemRenderer>().sharedMaterial = flame;
+        Halo(go.transform, Mathf.Min(size * 4.5f, 1.8f));
     }
 
     static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));

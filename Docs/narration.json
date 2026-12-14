@@ -1,0 +1,37 @@
+[
+ {
+  "id": "01_accueil",
+  "zone": "Cour",
+  "text": "Bienvenue chez moi, voyageur. Je suis Jacques Coeur, marchand de Bourges et argentier du roi Charles. Nous sommes en l'an mil quatre cent cinquante, et ce soir, mon palais est en fête."
+ },
+ {
+  "id": "02_cour",
+  "zone": "Cour",
+  "text": "Regarde autour de toi. Partout, des coeurs et des coquilles Saint-Jacques : ce sont mes armes, et mon nom. Ma devise est gravée dans la pierre : à vaillants coeurs, rien d'impossible."
+ },
+ {
+  "id": "03_tours",
+  "zone": "Cour",
+  "text": "Ces tourelles abritent les escaliers. Sur ta gauche, au-dessus des toits, la vieille tour de la muraille romaine : j'ai bâti ma maison sur les remparts mêmes de la ville. Entre dans la grande salle, au fond de la cour."
+ },
+ {
+  "id": "04_salle",
+  "zone": "SalleDesFestins",
+  "text": "Voici la salle des festins. Approche-toi de la cheminée : la pierre est sculptée comme un château fort, avec ses tours et ses guetteurs. Là-haut, sur la tribune, les musiciens jouent pour mes invités."
+ },
+ {
+  "id": "05_commerce",
+  "zone": "SalleDesFestins",
+  "text": "Sur cette table, il y a des épices, de la soie et des fruits venus d'Orient. Mes galères traversent la mer, d'Alexandrie jusqu'à Montpellier. C'est ce commerce qui a payé chaque pierre de ce palais. La chapelle t'attend, par la porte sur ta droite."
+ },
+ {
+  "id": "06_chapelle",
+  "zone": "Chapelle",
+  "text": "Voici ma chapelle. Lève les yeux : des anges veillent sous un ciel d'étoiles. Et ce vitrail montre une galère, comme celles qui ont fait ma fortune."
+ },
+ {
+  "id": "07_final",
+  "zone": "Chapelle",
+  "text": "Un an plus tard, le roi me fera arrêter, et je ne reverrai jamais ce palais. Mais lui est toujours debout, à Bourges. Merci de ta visite, voyageur. À vaillants coeurs, rien d'impossible."
+ }
+]

@@ -9,6 +9,9 @@ public class TorchFlicker : MonoBehaviour
     Light lamp;
     float baseIntensity, seed;
 
+    /// 0..1 : permet a LightBudget d'eteindre la lumiere en fondu.
+    public float Weight { get; set; } = 1f;
+
     void Awake()
     {
         lamp = GetComponent<Light>();
@@ -19,6 +22,6 @@ public class TorchFlicker : MonoBehaviour
     void Update()
     {
         float n = Mathf.PerlinNoise(seed, Time.time * speed) - 0.5f;
-        lamp.intensity = baseIntensity * (1f + n * 2f * amount);
+        lamp.intensity = baseIntensity * (1f + n * 2f * amount) * Weight;
     }
 }

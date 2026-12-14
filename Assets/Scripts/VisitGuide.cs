@@ -1,0 +1,112 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+
+/// Guide de la visite : la voix de Jacques Coeur se declenche quand le visiteur entre dans chaque lieu,
+/// avec sous-titres devant les yeux. La derniere replique lance la scene finale.
+public class VisitGuide : MonoBehaviour
+{
+    [System.Serializable]
+    public class Line
+    {
+        public AudioClip clip;
+        [TextArea] public string text;
+        public int zone;
+    }
+
+    [System.Serializable]
+    public class Zone
+    {
+        public string name;
+        public Bounds bounds;
+    }
+
+    public Line[] lines;
+    public Zone[] zones;
+    public Transform head;
+    public AudioSource voice;
+    public AudioSource wind;
+    public TMP_Text subtitle;
+    public GameObject subtitlePanel;
+    public FinaleGlow finale;
+    [SerializeField] float startDelay = 2.5f;
+    [SerializeField] float gap = 0.8f;
+    [SerializeField] float windInCourtyard = 0.35f;
+    [SerializeField] float windIndoors = 0.06f;
+
+    int next;
+    bool speaking;
+    float startTime;
+
+    /// Lieu le plus avance atteint (les repliques ne reviennent jamais en arriere).
+    public int ReachedZone { get; private set; }
+    public bool Finished => next >= lines.Length && !speaking;
+
+    void Start()
+    {
+        startTime = Time.time;
+        subtitlePanel.SetActive(false);
+    }
+
+    int CurrentZone()
+    {
+        if (head == null) return -1;
+        for (int i = 0; i < zones.Length; i++)
+            if (zones[i].bounds.Contains(head.position)) return i;
+        return -1;
+    }
+
+    void Update()
+    {
+        int zone = CurrentZone();
+        if (zone > ReachedZone) ReachedZone = zone;
+
+        if (wind != null)
+            wind.volume = Mathf.MoveTowards(wind.volume, zone == 0 ? windInCourtyard : windIndoors, Time.deltaTime * 0.2f);
+
+        if (speaking || next >= lines.Length || Time.time - startTime < startDelay) return;
+        if (lines[next].zone <= ReachedZone) StartCoroutine(Say(lines[next++]));
+    }
+
+    IEnumerator Say(Line line)
+    {
+        speaking = true;
+        voice.clip = line.clip;
+        voice.Play();
+        bool last = next >= lines.Length;
+        if (last && finale != null) finale.Begin();
+
+        // Les phrases defilent au rythme de la voix (proportionnel a leur longueur).
+        var sentences = SplitSentences(line.text);
+        int total = 0;
+        foreach (var s in sentences) total += s.Length;
+        float length = line.clip != null ? line.clip.length : 4f;
+        subtitlePanel.SetActive(true);
+        foreach (var s in sentences)
+        {
+            subtitle.text = s;
+            yield return new WaitForSeconds(length * s.Length / Mathf.Max(1, total));
+        }
+        subtitlePanel.SetActive(false);
+        yield return new WaitForSeconds(gap);
+        speaking = false;
+    }
+
+    static string[] SplitSentences(string text)
+    {
+        var parts = new System.Collections.Generic.List<string>();
+        int start = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            bool end = c == '.' || c == '!' || c == '?' || (c == ':' && i - start > 40);
+            if (end && (i + 1 == text.Length || text[i + 1] == ' '))
+            {
+                parts.Add(text.Substring(start, i + 1 - start).Trim());
+                start = i + 1;
+            }
+        }
+        if (start < text.Length && text.Substring(start).Trim().Length > 0) parts.Add(text.Substring(start).Trim());
+        return parts.ToArray();
+    }
+}

@@ -33,6 +33,8 @@ public class VisitMenu : MonoBehaviour
     TMP_Text title, answer, help, voiceLabel, ambientLabel, questionsTitle;
     readonly List<(TMP_Text label, System.Func<string> text)> labels = new();
     GameObject hint;
+    AiGuideClient ai;
+    float nextRefresh;
     float hintUntil;
     bool open;
 
@@ -44,6 +46,10 @@ public class VisitMenu : MonoBehaviour
         toggle.AddBinding("<XRController>{LeftHand}/menuButton");
         toggle.AddBinding("<XRController>{LeftHand}/{MenuButton}");
         toggle.AddBinding("<Keyboard>/m");
+        ai = GetComponent<AiGuideClient>();
+        if (ai == null) ai = gameObject.AddComponent<AiGuideClient>();
+        ai.answerVoice = answerVoice;
+        ai.Changed += (state, text) => { if (answer != null) { answer.text = text; Refresh(); } };
         Build();
         BuildHint();
         canvas.gameObject.SetActive(false);
@@ -69,6 +75,11 @@ public class VisitMenu : MonoBehaviour
 
     void Update()
     {
+        if (open && Time.unscaledTime >= nextRefresh)
+        {
+            nextRefresh = Time.unscaledTime + 0.25f;
+            Refresh();
+        }
         if (hint != null && hint.activeSelf)
         {
             PlaceInFront(hint.transform, 1.6f, -0.05f);
@@ -83,6 +94,7 @@ public class VisitMenu : MonoBehaviour
         Time.timeScale = value ? 0f : 1f;
         AudioListener.pause = value;
         if (!value && answerVoice != null) answerVoice.Stop();
+        if (!value && ai != null) ai.Cancel();
         if (value)
         {
             PlaceInFront(canvas.transform, distance, -0.05f);
@@ -127,6 +139,7 @@ public class VisitMenu : MonoBehaviour
 
     void Ask(Question q)
     {
+        ai.Cancel();
         bool en = VisitSettings.English && q.clipEn != null;
         answer.text = en ? q.textEn : q.text;
         if (answerVoice == null) return;
@@ -134,6 +147,15 @@ public class VisitMenu : MonoBehaviour
         answerVoice.clip = en ? q.clipEn : q.clip;
         answerVoice.Play();
     }
+
+    string AiLabel() => ai.Current switch
+    {
+        AiGuideClient.State.NeedsConsent => VisitSettings.T("J'accepte : poser ma question", "I agree: ask my question"),
+        AiGuideClient.State.Recording => VisitSettings.T("Terminer ma question", "Finish my question"),
+        AiGuideClient.State.Searching or AiGuideClient.State.Thinking => VisitSettings.T("Patiente…", "Please wait…"),
+        AiGuideClient.State.Speaking => VisitSettings.T("Arrêter la réponse", "Stop the answer"),
+        _ => VisitSettings.T("Poser ma propre question à voix haute (guide IA)", "Ask my own question out loud (AI guide)"),
+    };
 
     static string Percent(float v) => Mathf.RoundToInt(v * 100) + " %";
     static string YesNo(bool v) => VisitSettings.T(v ? "oui" : "non", v ? "on" : "off");
@@ -193,9 +215,11 @@ public class VisitMenu : MonoBehaviour
             var pos = new Vector2(i % 2 == 0 ? -235 : 235, y - (i / 2) * 85);
             Btn(rect, pos, 450, () => VisitSettings.T(q.question, q.questionEn), () => Ask(q), 32);
         }
-        y -= ((questions.Length + 1) / 2) * 85 + 70;
+        y -= ((questions.Length + 1) / 2) * 85;
+        Btn(rect, new Vector2(0, y), 920, AiLabel, () => ai.Press(), 34);
+        y -= 150;
 
-        answer = Text(rect, new Vector2(0, y), new Vector2(920, 220), 33, Linen);
+        answer = Text(rect, new Vector2(0, y), new Vector2(920, 230), 30, Linen);
         answer.alignment = TextAlignmentOptions.Top;
 
         help = Text(rect, new Vector2(0, -555), new Vector2(940, 50), 28, new Color(Linen.r, Linen.g, Linen.b, 0.7f));

@@ -34,6 +34,7 @@ public static partial class PalaisBuilder
         BuildZone("Chapelle", Chapel);
         BuildZone("Ciel", NightSky);
         Lighting();
+        Visitor();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -428,19 +429,10 @@ public static partial class PalaisBuilder
         RenderSettings.fogColor = Palette.Sky;
         RenderSettings.fogDensity = 0.0065f;
 
-        var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
-        cam.gameObject.AddComponent<AudioListener>();
-        cam.transform.position = new Vector3(0, 1.7f, -9);
-        cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = Palette.Sky;
-        cam.farClipPlane = 250;
-        cam.allowHDR = true;
-        cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-
         var profile = ScriptableObject.CreateInstance<VolumeProfile>();
         AssetDatabase.CreateAsset(profile, Root + "/Nuit1450_Volume.asset");
         var tone = profile.Add<Tonemapping>(true); tone.mode.value = TonemappingMode.ACES;
-        var bloom = profile.Add<Bloom>(true); bloom.intensity.value = 0.45f; bloom.threshold.value = 1.0f; bloom.scatter.value = 0.65f;
+        var bloom = profile.Add<Bloom>(true); bloom.intensity.value = 0.25f; bloom.threshold.value = 0.9f; bloom.scatter.value = 0.65f;
         var vig = profile.Add<Vignette>(true); vig.intensity.value = 0.2f;
         var col = profile.Add<ColorAdjustments>(true); col.saturation.value = 8; col.contrast.value = 8; col.postExposure.value = 0.2f;
         foreach (var c in profile.components) AssetDatabase.AddObjectToAsset(c, profile);

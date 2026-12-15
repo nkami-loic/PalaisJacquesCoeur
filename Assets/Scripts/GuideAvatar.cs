@@ -20,6 +20,8 @@ public class GuideAvatar : MonoBehaviour
     public AudioSource voice;
     public Stop[] stops;
     public Transform mouth;
+    /// Modele 3D sans squelette (s'il est fourni) : il s'anime d'un seul bloc.
+    public Transform body;
     public Transform[] eyes;
     [SerializeField] float turnSpeed = 4f;
     [SerializeField] float vanishTime = 0.35f;
@@ -32,7 +34,8 @@ public class GuideAvatar : MonoBehaviour
     Vector3 targetPos;
     bool moving;
     float talk;
-    Vector3 mouthRest, eyeRest;
+    Vector3 mouthRest, eyeRest, bodyPos;
+    Quaternion bodyRest;
     float nextBlink, blinkStart = -1f;
 
     void Start()
@@ -42,6 +45,7 @@ public class GuideAvatar : MonoBehaviour
         pointRest = pointingArm.localRotation;
         restRest = restingArm.localRotation;
         if (mouth != null) mouthRest = mouth.localScale;
+        if (body != null) { bodyRest = body.localRotation; bodyPos = body.localPosition; }
         if (eyes != null && eyes.Length > 0) eyeRest = eyes[0].localScale;
         nextBlink = Time.time + 1.5f;
         if (stops.Length > 0) transform.position = stops[0].position;
@@ -124,6 +128,21 @@ public class GuideAvatar : MonoBehaviour
             float open = b >= 1f ? 1f : Mathf.Abs(b * 2f - 1f);
             foreach (var e in eyes)
                 e.localScale = new Vector3(eyeRest.x, eyeRest.y * Mathf.Max(0.1f, open), eyeRest.z);
+        }
+
+        // Modele sans squelette : leger balancement en parlant, inclinaison vers ce qu'il montre.
+        if (body != null)
+        {
+            float lean = 0, turn = Mathf.Sin(t * 0.6f) * 2f;
+            if (pointing)
+            {
+                var d = transform.InverseTransformDirection(stops[shownLine].pointAt - transform.position);
+                turn += Mathf.Clamp(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg * 0.25f, -18f, 18f);
+            }
+            if (guide.Speaking) lean = -1.5f + talk * 2.5f * Mathf.Sin(t * 7f);
+            var target = bodyRest * Quaternion.Euler(lean, turn, Mathf.Sin(t * 0.9f) * 0.8f);
+            body.localRotation = Quaternion.Slerp(body.localRotation, target, Time.deltaTime * 4f);
+            body.localPosition = bodyPos + Vector3.up * Mathf.Sin(t * 1.6f) * 0.004f;
         }
 
         // Respiration.

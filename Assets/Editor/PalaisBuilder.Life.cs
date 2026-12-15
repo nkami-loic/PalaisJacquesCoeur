@@ -181,7 +181,25 @@ public static partial class PalaisBuilder
         zone = previous;
         foreach (var r in fig.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
+        // Modele 3D fourni (Assets/Modeles/JacquesCoeur) : remplace la silhouette en formes simples.
+        var model = JacquesCoeurModel();
+        if (model != null)
+        {
+            foreach (var mr in fig.GetComponentsInChildren<MeshRenderer>().ToArray()) Object.DestroyImmediate(mr.gameObject);
+            var body = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            body.name = "Modele";
+            body.transform.SetParent(fig, false);
+            body.transform.localScale = Vector3.one * ModelHeight;
+            body.transform.localPosition = new Vector3(0, ModelHeight * 0.5f, 0);
+            foreach (var r in body.GetComponentsInChildren<MeshRenderer>())
+            {
+                r.sharedMaterial = JacquesCoeurMaterial();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
         var avatar = fig.gameObject.AddComponent<GuideAvatar>();
+        if (model != null) avatar.body = fig.Find("Modele");
         avatar.guide = guide;
         avatar.visitor = cam;
         avatar.head = headPivot;

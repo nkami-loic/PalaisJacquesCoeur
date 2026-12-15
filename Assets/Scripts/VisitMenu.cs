@@ -86,7 +86,7 @@ public class VisitMenu : MonoBehaviour
 
     void AutoPause()
     {
-        if (Application.isEditor || open || canvas == null) return;
+        if (Application.isEditor || open || canvas == null || !VisitSettings.AutoPause) return;
         SetOpen(true);
     }
 
@@ -201,15 +201,16 @@ public class VisitMenu : MonoBehaviour
         canvas.worldCamera = head.GetComponent<Camera>();
         canvas.sortingOrder = 200;
         var rect = (RectTransform)go.transform;
-        rect.sizeDelta = new Vector2(1000, 1270);
+        rect.sizeDelta = new Vector2(1000, 1360);
         rect.localScale = Vector3.one * 0.001f;
 
-        var bg = Rect("Fond", rect, Vector2.zero, new Vector2(1000, 1270));
+        var bg = Rect("Fond", rect, Vector2.zero, new Vector2(1000, 1360));
         bg.gameObject.AddComponent<Image>().color = Panel;
 
-        float y = 575;
+        float y = 620;
         title = Text(rect, new Vector2(0, y), new Vector2(940, 70), 52, Gold);
         labels.Add((title, () => VisitSettings.T("Pause — Palais Jacques-Cœur", "Pause — Jacques Coeur's Palace")));
+        Btn(rect, new Vector2(445, y), 72, () => "X", Resume, 40);
 
         y -= 100;
         Btn(rect, new Vector2(-310, y), 290, () => VisitSettings.T("Reprendre", "Resume"), Resume);
@@ -233,6 +234,12 @@ public class VisitMenu : MonoBehaviour
             + YesNo(VisitSettings.MixedRealityPortal), () => VisitSettings.MixedRealityPortal = !VisitSettings.MixedRealityPortal, 32);
         Btn(rect, new Vector2(235, y), 450, () => VisitSettings.T("Vignette anti-nausée : ", "Comfort vignette: ") + VignetteLabel(),
             () => VisitSettings.ComfortVignette = VisitSettings.ComfortVignette + 1, 32);
+
+        y -= 90;
+        Btn(rect, new Vector2(-235, y), 450, () => VisitSettings.T("Menu auto (casque retiré) : ", "Auto menu (headset off): ")
+            + YesNo(VisitSettings.AutoPause), () => VisitSettings.AutoPause = !VisitSettings.AutoPause, 30);
+        Btn(rect, new Vector2(235, y), 450, () => VisitSettings.T("Aide au départ : ", "Start help: ") + YesNo(VisitSettings.StartHelp),
+            () => VisitSettings.StartHelp = !VisitSettings.StartHelp, 32);
 
         y -= 100;
         VolumeRow(rect, new Vector2(-235, y), () => VisitSettings.T("Voix ", "Voice ") + Percent(VisitSettings.VoiceVolume),
@@ -258,7 +265,7 @@ public class VisitMenu : MonoBehaviour
         answer = Text(rect, new Vector2(0, y), new Vector2(920, 230), 30, Linen);
         answer.alignment = TextAlignmentOptions.Top;
 
-        help = Text(rect, new Vector2(0, -600), new Vector2(940, 50), 28, new Color(Linen.r, Linen.g, Linen.b, 0.7f));
+        help = Text(rect, new Vector2(0, -645), new Vector2(940, 50), 28, new Color(Linen.r, Linen.g, Linen.b, 0.7f));
         labels.Add((help, () => VisitSettings.T("Bouton Menu de la manette gauche (ou pincer, paume gauche vers soi) : ouvrir / fermer ce menu",
             "Left controller Menu button (or pinch, left palm facing you): open / close this menu")));
         Refresh();
@@ -279,6 +286,7 @@ public class VisitMenu : MonoBehaviour
         t.text = VisitSettings.T("Bouton Menu de la manette gauche : réglages et questions\nVise un point doré et appuie sur la gâchette : Jacques Cœur te raconte",
             "Left controller Menu button: settings and questions\nAim at a golden dot and pull the trigger: Jacques Coeur tells you about it");
         hintUntil = 12f;
+        hint.SetActive(VisitSettings.StartHelp);
     }
 
     void VolumeRow(RectTransform parent, Vector2 pos, System.Func<string> text, System.Action<float> change)

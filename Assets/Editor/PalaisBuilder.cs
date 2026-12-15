@@ -92,7 +92,13 @@ public static partial class PalaisBuilder
         foreach (float z in new[] { -6f, 1f }) { Torch(new Vector3(8.75f, 2.5f, z), Vector3.left); Torch(new Vector3(-8.75f, 2.5f, z), Vector3.right); }
 
         // Bannieres aux armes (coeurs et coquilles)
-        foreach (float x in new[] { -4f, 4f }) Box("Banniere", new Vector3(x, 4.9f, 10.82f), new Vector3(1.3f, 2.4f, 0.05f), banner, 0, false);
+        // Une seule banniere, au-dessus de la porte, entre les deux fenetres de l'etage : pendue a une tringle scellee au mur.
+        Box("Banniere", new Vector3(0, 5.95f, 10.955f), new Vector3(1.2f, 2.2f, 0.03f), banner, 0, false);
+        Box("Tringle", new Vector3(0, 7.1f, 10.9f), new Vector3(1.5f, 0.05f, 0.05f), iron, 1f, false);
+        foreach (float x in new[] { -0.62f, 0.62f })
+            Box("Scellement", new Vector3(x, 7.1f, 10.94f), new Vector3(0.05f, 0.08f, 0.12f), iron, 1f, false);
+        foreach (float x in new[] { -0.78f, 0.78f })
+            Sphere("Pommeau", new Vector3(x, 7.1f, 10.9f), Vector3.one * 0.08f, gold);
     }
 
     /// Facade : face interieure dans le plan z=0 local, vers -z.
@@ -471,21 +477,32 @@ public static partial class PalaisBuilder
 
     static void Torch(Vector3 p, Vector3 outward)
     {
-        // p est a 25 cm du parement : la torche est fixee au mur par une platine et un bras de fer.
+        // Porte-torche en fer forge, fixe au mur : rosace scellee, bras rond, console en diagonale,
+        // anneau qui tient un manche de bois effile, coupelle evasee ou brule la poix.
         var wall = p - outward * 0.25f;
         var tip = wall + outward * 0.3f;
         var side = Vector3.one - Abs(outward);
-        Box("Platine", wall + outward * 0.015f + Vector3.down * 0.33f, side * 0.13f + Vector3.up * 0.25f + Abs(outward) * 0.03f, iron, 1f, false);
-        Box("Potence", wall + outward * 0.15f + Vector3.down * 0.25f, new Vector3(0.05f, 0.05f, 0.05f) + Abs(outward) * 0.25f, iron, 1f, false);
-        Box("Jambe", wall + outward * 0.08f + Vector3.down * 0.36f, new Vector3(0.035f, 0.26f, 0.035f), iron, 1f, false)
-            .transform.rotation = Quaternion.AngleAxis(35f, Vector3.Cross(Vector3.up, outward));
-        Cylinder("Anneau", tip + Vector3.down * 0.25f, 0.065f, 0.05f, 8, iron, false);
-        Cylinder("Manche", tip + Vector3.down * 0.45f, 0.045f, 0.5f, 8, wood, false);
-        Cylinder("Coupe", tip + Vector3.down * 0.02f, 0.09f, 0.1f, 8, iron, false);
+        const float armY = -0.27f;
+        Sphere("Rosace", wall + Vector3.up * armY, side * 0.12f + Abs(outward) * 0.035f, iron);
+        Sphere("Rosace", wall + Vector3.up * (armY - 0.24f), side * 0.08f + Abs(outward) * 0.03f, iron);
+        Rod("Bras", wall + Vector3.up * armY, tip + Vector3.up * armY, 0.016f);
+        Rod("Console", wall + Vector3.up * (armY - 0.24f), wall + outward * 0.2f + Vector3.up * armY, 0.012f);
+        Spawn("Anneau", Frustum(0.052f, 0.052f, 0.03f, 14), tip + Vector3.up * (armY - 0.015f), iron, false);
+        Spawn("Manche", Frustum(0.028f, 0.04f, 0.47f, 12), tip + Vector3.down * 0.45f, wood, false);
+        Sphere("Talon", tip + Vector3.down * 0.45f, new Vector3(0.056f, 0.035f, 0.056f), wood);
+        Spawn("Coupe", Frustum(0.045f, 0.085f, 0.11f, 14), tip + Vector3.down * 0.02f, iron, false);
+        Spawn("Rebord", Frustum(0.09f, 0.09f, 0.015f, 14), tip + Vector3.up * 0.085f, iron, false);
         Tongue(tip + Vector3.up * 0.05f, 0.2f);
         Flames(tip + Vector3.up * 0.16f, new Vector3(0.08f, 0.02f, 0.08f), 0.38f, 40);
         Lamp(tip + outward * 0.3f + Vector3.up * 0.3f, Palette.Flame, 4.5f, 9f, 0.25f);
         torchSpots.Add(tip + Vector3.up * 0.2f);
+    }
+
+    /// Tige de fer ronde entre deux points.
+    static void Rod(string name, Vector3 from, Vector3 to, float r)
+    {
+        var d = to - from;
+        Spawn(name, Frustum(r, r, d.magnitude, 8), from, iron, false).transform.rotation = Quaternion.FromToRotation(Vector3.up, d);
     }
 
     static void Candle(Vector3 p)

@@ -17,6 +17,10 @@ public static class VisitSettings
     public static bool MixedRealityPortal { get => PlayerPrefs.GetInt("portal", 1) == 1; set => Set("portal", value ? 1 : 0); }
     /// Vignette anti-nausee pendant les deplacements : 0 = non, 1 = legere, 2 = normale.
     public static int ComfortVignette { get => PlayerPrefs.GetInt("vignette", 2); set => Set("vignette", ((value % 3) + 3) % 3); }
+    /// Le menu s'ouvre tout seul quand on retire le casque ou qu'un menu du Quest passe devant (par defaut : non).
+    public static bool AutoPause { get => PlayerPrefs.GetInt("autopause", 0) == 1; set => Set("autopause", value ? 1 : 0); }
+    /// Panneau d'aide affiche quelques secondes au debut de la visite.
+    public static bool StartHelp { get => PlayerPrefs.GetInt("starthelp", 1) == 1; set => Set("starthelp", value ? 1 : 0); }
     public static float AmbientVolume { get => PlayerPrefs.GetFloat("ambientVol", 0.8f); set => SetF("ambientVol", value); }
 
     /// Visite en pause (menu ouvert).

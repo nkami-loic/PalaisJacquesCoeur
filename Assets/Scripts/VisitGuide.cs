@@ -68,6 +68,8 @@ public class VisitGuide : MonoBehaviour
 
     void Update()
     {
+        // Sous-titres coupes depuis le menu : ils disparaissent tout de suite, meme au milieu d'une phrase.
+        if (!VisitSettings.Subtitles && subtitlePanel.activeSelf) subtitlePanel.SetActive(false);
         int zone = CurrentZone();
         if (zone > ReachedZone) ReachedZone = zone;
 
@@ -111,10 +113,10 @@ public class VisitGuide : MonoBehaviour
         int total = 0;
         foreach (var s in sentences) total += s.Length;
         float length = source.clip != null ? source.clip.length : 4f;
-        subtitlePanel.SetActive(VisitSettings.Subtitles);
         foreach (var s in sentences)
         {
             subtitle.text = s;
+            subtitlePanel.SetActive(VisitSettings.Subtitles);
             yield return new WaitForSeconds(length * s.Length / Mathf.Max(1, total));
         }
         subtitlePanel.SetActive(false);

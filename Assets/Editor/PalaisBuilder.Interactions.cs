@@ -410,5 +410,86 @@ public static partial class PalaisBuilder
         bell.bell = Source("Cloche", new Vector3(9.6f, 6f, 22f), Clip("Ambiance/cloches"), 0.7f, 0.6f, 3, 30, root, false);
         var click = root.gameObject.AddComponent<ClickReaction>();
         UnityEditor.Events.UnityEventTools.AddPersistentListener(click.onClick, bell.Pull);
+
+        // Musiciens de la tribune : on les applaudit, ils jouent avec plus d'entrain.
+        var band = life.Find("Musiciens");
+        if (band != null)
+        {
+            var cheer = band.gameObject.AddComponent<MusicianCheer>();
+            cheer.players = band.GetComponentsInChildren<Sway>();
+            foreach (var player in cheer.players)
+            {
+                var c = player.gameObject.AddComponent<CapsuleCollider>();
+                c.center = new Vector3(0, 0.75f, 0);
+                c.height = 1.6f;
+                c.radius = 0.3f;
+                player.gameObject.AddComponent<XRSimpleInteractable>();
+                var applause = player.gameObject.AddComponent<ClickReaction>();
+                UnityEditor.Events.UnityEventTools.AddPersistentListener(applause.onClick, cheer.Cheer);
+            }
+        }
+
+        // Cheminee : on attise le feu.
+        var hearth = new Vector3(-5.4f, 0.4f, 19.6f);
+        var fire = new GameObject("FeuAAttiser", typeof(BoxCollider)).transform;
+        fire.SetParent(life);
+        fire.position = hearth;
+        var box = fire.GetComponent<BoxCollider>();
+        box.center = new Vector3(0, 0.3f, 0);
+        box.size = new Vector3(1.1f, 1.1f, 3.2f);
+        fire.gameObject.AddComponent<XRSimpleInteractable>();
+        var stoke = fire.gameObject.AddComponent<FireStoke>();
+        stoke.flames = Nearest(Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None), hearth);
+        stoke.light = Nearest(Object.FindObjectsByType<TorchFlicker>(FindObjectsSortMode.None), hearth + new Vector3(0.9f, 0.8f, 0));
+        stoke.sound = Nearest(Object.FindObjectsByType<SoundGroup>(FindObjectsSortMode.None), hearth);
+        stoke.sparks = Sparks(fire, stoke.flames);
+        zone = fire;
+        Sphere("Lueur", new Vector3(0.75f, 0.35f, 0), Vector3.one * 0.05f, glassWarm);
+        zone = previous;
+        var poke = fire.gameObject.AddComponent<ClickReaction>();
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(poke.onClick, stoke.Stoke);
+    }
+
+    static T Nearest<T>(T[] all, Vector3 p) where T : Component
+        => all.OrderBy(c => (c.transform.position - p).sqrMagnitude).FirstOrDefault();
+
+    /// Etincelles qui montent quand on attise le feu (emises seulement a la demande).
+    static ParticleSystem Sparks(Transform parent, ParticleSystem flames)
+    {
+        var go = new GameObject("Etincelles");
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = new Vector3(0, -0.1f, 0);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.maxParticles = 200;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.8f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.015f, 0.035f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.75f, 0.3f), new Color(1f, 0.45f, 0.1f));
+        main.gravityModifier = -0.1f;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        var emission = ps.emission;
+        emission.rateOverTime = 0;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 25f;
+        shape.radius = 0.4f;
+        shape.rotation = new Vector3(-90, 0, 0);
+        var noise = ps.noise;
+        noise.enabled = true;
+        noise.strength = 0.6f;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(1f, 0.4f, 0.1f), 1) },
+                  new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.6f), new GradientAlphaKey(0, 1) });
+        fade.color = g;
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        if (flames != null) r.sharedMaterial = flames.GetComponent<ParticleSystemRenderer>().sharedMaterial;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return ps;
     }
 }

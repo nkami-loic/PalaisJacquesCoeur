@@ -471,8 +471,15 @@ public static partial class PalaisBuilder
 
     static void Torch(Vector3 p, Vector3 outward)
     {
-        Box("Potence", p + outward * 0.1f + Vector3.down * 0.25f, new Vector3(0.08f, 0.08f, 0.08f) + Abs(outward) * 0.25f, iron, 1f, false);
-        var tip = p + outward * 0.25f;
+        // p est a 25 cm du parement : la torche est fixee au mur par une platine et un bras de fer.
+        var wall = p - outward * 0.25f;
+        var tip = wall + outward * 0.3f;
+        var side = Vector3.one - Abs(outward);
+        Box("Platine", wall + outward * 0.015f + Vector3.down * 0.33f, side * 0.13f + Vector3.up * 0.25f + Abs(outward) * 0.03f, iron, 1f, false);
+        Box("Potence", wall + outward * 0.15f + Vector3.down * 0.25f, new Vector3(0.05f, 0.05f, 0.05f) + Abs(outward) * 0.25f, iron, 1f, false);
+        Box("Jambe", wall + outward * 0.08f + Vector3.down * 0.36f, new Vector3(0.035f, 0.26f, 0.035f), iron, 1f, false)
+            .transform.rotation = Quaternion.AngleAxis(35f, Vector3.Cross(Vector3.up, outward));
+        Cylinder("Anneau", tip + Vector3.down * 0.25f, 0.065f, 0.05f, 8, iron, false);
         Cylinder("Manche", tip + Vector3.down * 0.45f, 0.045f, 0.5f, 8, wood, false);
         Cylinder("Coupe", tip + Vector3.down * 0.02f, 0.09f, 0.1f, 8, iron, false);
         Tongue(tip + Vector3.up * 0.05f, 0.2f);

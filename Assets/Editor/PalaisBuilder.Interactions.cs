@@ -114,6 +114,20 @@ public static partial class PalaisBuilder
         foreach (var (id, center, normal, height) in places)
         {
             var d = data[id];
+            // Images du domaine public (Wikimedia Commons, voir le registre des sources) : 1024 px max sur Quest.
+            if (AssetImporter.GetAtPath(PaintingsDir + "/" + d.image) is TextureImporter ti)
+            {
+                var android = ti.GetPlatformTextureSettings("Android");
+                if (!android.overridden || android.maxTextureSize != 1024 || ti.wrapMode != TextureWrapMode.Clamp)
+                {
+                    android.overridden = true;
+                    android.maxTextureSize = 1024;
+                    android.format = TextureImporterFormat.ASTC_6x6;
+                    ti.SetPlatformTextureSettings(android);
+                    ti.wrapMode = TextureWrapMode.Clamp;
+                    ti.SaveAndReimport();
+                }
+            }
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(PaintingsDir + "/" + d.image);
             float aspect = tex != null ? (float)tex.width / tex.height : 0.8f;
             float width = height * aspect;

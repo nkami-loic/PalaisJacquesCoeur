@@ -92,7 +92,8 @@ public static partial class PalaisBuilder
             float m = side == "Left" ? 1f : -1f;
             hand.transform.localPosition = new Vector3(HandOffset.x * m, HandOffset.y, HandOffset.z);
             hand.transform.localRotation = Quaternion.Euler(HandEuler.x, HandEuler.y * m, HandEuler.z * m);
-            foreach (var r in hand.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (skin == null) skin = Lit("Peau", Palette.Hex("#C9926F"), null, null, 0.3f);
+            foreach (var r in hand.GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.sharedMaterial = skin; }
             var ch = hand.AddComponent<ControllerHand>();
             ch.node = side == "Left" ? UnityEngine.XR.XRNode.LeftHand : UnityEngine.XR.XRNode.RightHand;
             ch.root = hand.transform;
@@ -105,6 +106,8 @@ public static partial class PalaisBuilder
             ch.thumb = Chain("ThumbProximal", "ThumbDistal");
         }
     }
+
+    static Material skin;
 
     static Transform FindDeep(Transform t, string name)
     {

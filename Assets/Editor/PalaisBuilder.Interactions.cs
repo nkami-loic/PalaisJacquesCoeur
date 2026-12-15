@@ -377,7 +377,16 @@ public static partial class PalaisBuilder
     {
         foreach (var b in life.GetComponentsInChildren<MonoBehaviour>(true))
             if (b is IDwellTarget && b.GetComponent<DwellTrigger>() == null)
-                b.gameObject.AddComponent<DwellTrigger>();
+            {
+                var d = b.gameObject.AddComponent<DwellTrigger>();
+                d.ringMaterial = gold;
+                // La bulle : champ "marker" du script, sinon une "Lueur" dans l'objet.
+                var field = b.GetType().GetField("marker");
+                d.marker = field != null ? field.GetValue(b) as Transform : null;
+                if (d.marker == null)
+                    foreach (var t in b.GetComponentsInChildren<Transform>(true))
+                        if (t.name == "Lueur") { d.marker = t; break; }
+            }
     }
 
     static void MoreInteractions(Transform life)

@@ -350,8 +350,8 @@ public static partial class PalaisBuilder
         for (float z = 17.6f; z <= 21.7f; z += 2f)
         {
             Sphere("Pain", new Vector3(x, 0.98f, z), new Vector3(0.3f, 0.16f, 0.24f), wood);
-            if (!Melon(new Vector3(x, 0.9f, z + 0.5f), z))
-                Sphere("Fruits", new Vector3(x, 1f, z + 0.5f), new Vector3(0.22f, 0.2f, 0.22f), red);
+            // Plats attestes au XVe s. (le melon n'arrive en France que vers 1495 : pas sur cette table).
+            Dish(new Vector3(x, 0.9f, z + 0.5f), (int)z % 3);
         }
     }
 
@@ -527,6 +527,52 @@ public static partial class PalaisBuilder
     {
         var d = to - from;
         Spawn(name, Frustum(r, r, d.magnitude, 8), from, iron, false).transform.rotation = Quaternion.FromToRotation(Vector3.up, d);
+    }
+
+    static Material roast, crust, pear, grape;
+
+    /// Un plat dore pose sur la nappe : 0 = volaille rotie, 1 = pate en croute, 2 = coupe de fruits.
+    static void Dish(Vector3 p, int kind)
+    {
+        if (roast == null) roast = Lit("Roti", Palette.Hex("#8E4A22"), null, null, 0.55f);
+        if (crust == null) crust = Lit("Croute", Palette.Hex("#C98A3E"), null, null, 0.35f);
+        if (pear == null) pear = Lit("Poire", Palette.Hex("#B3A545"), null, null, 0.3f);
+        if (grape == null) grape = Lit("Raisin", Palette.Hex("#4B2350"), null, null, 0.5f);
+        Cylinder("Plat", p, 0.22f, 0.02f, 16, gold, false);
+        var top = p + Vector3.up * 0.02f;
+        switch (kind)
+        {
+            case 0: // chapon roti, cuisses relevees, sur un lit de pain
+                Sphere("Tranchoir", top + Vector3.up * 0.015f, new Vector3(0.3f, 0.03f, 0.22f), linen);
+                Sphere("Volaille", top + Vector3.up * 0.09f, new Vector3(0.24f, 0.14f, 0.17f), roast);
+                Sphere("Poitrine", top + new Vector3(0.05f, 0.12f, 0), new Vector3(0.13f, 0.09f, 0.13f), roast);
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    var leg = Sphere("Cuisse", top + new Vector3(-0.07f, 0.1f, s * 0.08f), new Vector3(0.07f, 0.07f, 0.12f), roast);
+                    leg.transform.rotation = Quaternion.Euler(0, s * 30f, -35f);
+                    Sphere("Manchon", top + new Vector3(-0.13f, 0.14f, s * 0.1f), Vector3.one * 0.025f, linen);
+                }
+                break;
+            case 1: // pate en croute, couvercle dore et cheminee
+                Cylinder("Pate", top, 0.13f, 0.1f, 14, crust, false);
+                Cylinder("Couvercle", top + Vector3.up * 0.1f, 0.14f, 0.02f, 14, crust, false);
+                Sphere("Dome", top + Vector3.up * 0.12f, new Vector3(0.24f, 0.06f, 0.24f), crust);
+                Cylinder("Cheminee", top + Vector3.up * 0.14f, 0.02f, 0.03f, 8, roast, false);
+                break;
+            default: // coupe de pommes, poires et raisins
+                Cylinder("Pied", top, 0.04f, 0.08f, 10, gold, false);
+                Spawn("Coupe", Frustum(0.07f, 0.17f, 0.06f, 16), top + Vector3.up * 0.08f, gold, false);
+                var c = top + Vector3.up * 0.15f;
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = i * 72f * Mathf.Deg2Rad;
+                    Sphere(i % 2 == 0 ? "Pomme" : "Poire", c + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.08f,
+                        i % 2 == 0 ? Vector3.one * 0.07f : new Vector3(0.06f, 0.08f, 0.06f), i % 2 == 0 ? red : pear);
+                }
+                for (int i = 0; i < 9; i++)
+                    Sphere("Raisin", c + new Vector3(0.02f * (i % 3 - 1), 0.05f - 0.018f * (i / 3), 0.02f * ((i + 1) % 3 - 1)), Vector3.one * 0.028f, grape);
+                break;
+        }
     }
 
     /// Melons sur la table (Asset Store : Simple Fruits Package LITE, R&M Studios), si le pack est importe :

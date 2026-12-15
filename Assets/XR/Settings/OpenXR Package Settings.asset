@@ -49,6 +49,7 @@ MonoBehaviour:
   - {fileID: -8246925815813161960}
   - {fileID: 3801426036473100048}
   - {fileID: 8422207560413604164}
+  - {fileID: -3499606336288843454}
   - {fileID: -3780900150675485038}
   - {fileID: 5216992507763532031}
   - {fileID: 8041619722401179253}
@@ -71,7 +72,6 @@ MonoBehaviour:
   - {fileID: 3803802752931548570}
   - {fileID: -21710282711955234}
   - {fileID: 6393235815802110320}
-  - {fileID: -3499606336288843454}
   - {fileID: 6428698704981560269}
   customLoaderName: 
   m_renderMode: 1
@@ -1282,7 +1282,7 @@ MonoBehaviour:
   required: 0
   customRuntimeLoaderName: 
   enableSubsampledLayout: 0
-  useEyeTracking: 1
+  useEyeTracking: 0
   m_SkipFDMForFinalPassesSRP: 0
   m_SkipFDMForFinalPassesSRPOverridden: 0
   m_EnableDynamicFoveation: 0

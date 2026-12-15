@@ -135,4 +135,6 @@ Nouvelles sources :
 | Élément | Statut | Note |
 |---|---|---|
 | Convives (modèle « Low Poly Medieval Characters Lite », JustCreate, Asset Store) | reconstitution | un seul modèle d'homme en tenue simple ; chaperons rouges et bleus ajoutés, coiffe courante vers 1450 |
-| Melons servis sur la table (« Simple Fruits Package LITE », R&M Studios) | reconstitution, à vérifier | le pack ne contient que des melons (rendu proche de la pastèque) ; leur présence sur une table de Bourges en 1450 n'est pas sourcée |
+| Melons (« Simple Fruits Package LITE », R&M Studios) | retirés | le melon ne se diffuse en France qu'après les guerres d'Italie (vers 1495) : anachronique en 1450 ; pack conservé mais inutilisé |
+| Plats : chapon rôti sur tranchoir, pâté en croûte, coupe de pommes, poires et raisins | reconstitution | mets courants des banquets du XVe s. (cf. *Le Viandier*, *Le Ménagier de Paris*) |
+| Pourpoints des convives recolorés (vermillon, bleu de guède, vert, bordeaux, violet, ocre) | reconstitution | teintures usuelles des étoffes vers 1450 |

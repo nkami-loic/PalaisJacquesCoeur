@@ -149,6 +149,7 @@ public static partial class PalaisBuilder
 
         var head = B(HumanBodyBones.Head);
         var arm = B(HumanBodyBones.RightUpperArm);
+        Recolor(go, GuestCloth[Mathf.RoundToInt(phase / 13.7f) % GuestCloth.Length]);
 
         // Chaperon de couleur (coiffe des bourgeois et des nobles vers 1450), attache a la tete pour suivre ses mouvements.
         var top = head.position + Vector3.up * 0.16f;
@@ -184,6 +185,41 @@ public static partial class PalaisBuilder
         {
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (r is SkinnedMeshRenderer sk) { sk.updateWhenOffscreen = false; sk.quality = SkinQuality.Bone2; }
+        }
+    }
+
+    /// Teintes de drap courantes vers 1450 (cases de la palette du personnage, en UV) :
+    /// vermillon, bleu de guede, vert, bordeaux, violet, bleu profond, ocre.
+    static readonly Vector2[] GuestCloth =
+    {
+        new(0.367f, 0.5f), new(0.367f, 0.633f), new(0.7f, 0.7f), new(0.7f, 0.3f),
+        new(0.7f, 0.367f), new(0.7f, 0.633f), new(0.367f, 0.567f),
+    };
+    static Texture2D guestPalette;
+
+    /// Change la couleur du pourpoint : la texture est une palette, on deplace les UV de la case
+    /// gris-bleu fonce (#26303D) du buste vers une autre case. La peau et les lacets ne bougent pas.
+    static void Recolor(GameObject guest, Vector2 target)
+    {
+        if (guestPalette == null)
+        {
+            guestPalette = new Texture2D(2, 2);
+            guestPalette.LoadImage(File.ReadAllBytes("Assets/JC_LP_MedievalCharacters_LITE/Textures/T_MedievalCharactersLite_01.png"));
+        }
+        var shirt = new Color(0x26 / 255f, 0x30 / 255f, 0x3D / 255f);
+        foreach (var r in guest.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            if (!r.name.Contains("Body") || r.name.Contains("Head")) continue;
+            var mesh = Object.Instantiate(r.sharedMesh);
+            mesh.name = r.sharedMesh.name + "_Teint";
+            var uv = mesh.uv;
+            for (int i = 0; i < uv.Length; i++)
+            {
+                var c = guestPalette.GetPixelBilinear(uv[i].x, uv[i].y);
+                if (Mathf.Abs(c.r - shirt.r) + Mathf.Abs(c.g - shirt.g) + Mathf.Abs(c.b - shirt.b) < 0.12f) uv[i] = target;
+            }
+            mesh.uv = uv;
+            r.sharedMesh = mesh;
         }
     }
 

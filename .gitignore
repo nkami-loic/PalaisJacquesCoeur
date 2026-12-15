@@ -14,3 +14,7 @@
 *.aab
 .vs/
 .idea/
+
+# Fichiers temporaires de compilation Android et APK de test
+/.utmp/
+/apk/

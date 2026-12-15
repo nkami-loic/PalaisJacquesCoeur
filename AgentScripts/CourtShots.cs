@@ -21,6 +21,8 @@ public static class CourtShots
     {
         Shot("cour_entree", new Vector3(0, 1.6f, -3f), new Vector3(0, 4f, -11f));
         Shot("cour_nord", new Vector3(0, 1.6f, -6f), new Vector3(0, 4f, 11f));
+        Shot("festin_table", new Vector3(-1.6f, 1.7f, 14.6f), new Vector3(1.2f, 0.9f, 18.5f), 60);
+        Shot("festin_convive", new Vector3(1.2f, 1.35f, 18.1f), new Vector3(2.45f, 0.95f, 17.4f), 55);
         Shot("banniere_porte", new Vector3(0, 2.2f, 4f), new Vector3(0, 5.6f, 11f), 55);
         Shot("torche_cour", new Vector3(-1.75f, 2.2f, 9.9f), new Vector3(-2.4f, 2.3f, 10.9f), 50);
         return "ok";

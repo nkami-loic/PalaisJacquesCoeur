@@ -43,6 +43,15 @@ public static partial class PalaisBuilder
             (-0.05f, 16.0f, true, red, false), (-0.05f, 19.4f, true, slate, true), (-0.05f, 22.6f, true, blue, false),
             (2.45f, 17.4f, false, blue, true), (2.45f, 20.8f, false, red, false), (2.45f, 23.6f, false, slate, false),
         };
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>(GuestModelPath);
+        if (model != null)
+        {
+            int k = 0;
+            foreach (var seat in seats)
+                SeatedGuest(root, model, new Vector3(seat.x, 0, seat.z), seat.west ? Vector3.right : Vector3.left, 13.7f * ++k, k % 2 == 0 ? red : blue, k % 3 == 0);
+            zone = previous;
+            return;
+        }
         int n = 0;
         foreach (var s in seats)
         {
@@ -91,6 +100,98 @@ public static partial class PalaisBuilder
             foreach (var r in fig.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
         zone = previous;
+    }
+
+    /// Convive low-poly (Asset Store : Low Poly Medieval Characters Lite, JustCreate), si le pack est importe.
+    const string GuestModelPath = "Assets/JC_LP_MedievalCharacters_LITE/Prefabs/SM_MedievalMaleLite_01.prefab";
+
+    /// Installe le personnage assis sur le banc : on oriente les os du squelette humanoide (pas d'animation dans le pack),
+    /// puis on retire l'Animator pour que GuestIdle anime la tete et le bras qui trinque.
+    static void SeatedGuest(Transform root, GameObject model, Vector3 seat, Vector3 facing, float phase, Material hatColor, bool tall)
+    {
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(model, root);
+        PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        go.name = "Invite";
+        var fig = go.transform;
+        fig.localScale = Vector3.one * 0.92f;
+        fig.SetPositionAndRotation(seat, Quaternion.LookRotation(facing));
+        var an = go.GetComponent<Animator>();
+        Transform B(HumanBodyBones b) => an.GetBoneTransform(b);
+        var fwd = fig.forward; var right = fig.right;
+
+        // Jambes : cuisses a l'horizontale vers la table, tibias a la verticale.
+        foreach (var (up, low, foot) in new[] { (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot),
+                                               (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot) })
+        {
+            Aim(B(up), B(low), (fwd - Vector3.up * 0.05f).normalized);
+            Aim(B(low), B(foot), (-Vector3.up + fwd * 0.08f).normalized);
+        }
+        // Bras gauche le long du corps, avant-bras pose vers la table ; bras droit plie, la main tient le gobelet.
+        Aim(B(HumanBodyBones.LeftUpperArm), B(HumanBodyBones.LeftLowerArm), (-Vector3.up + fwd * 0.25f - right * 0.12f).normalized);
+        Aim(B(HumanBodyBones.LeftLowerArm), B(HumanBodyBones.LeftHand), (fwd - Vector3.up * 0.25f + right * 0.15f).normalized);
+        Aim(B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightLowerArm), (-Vector3.up + fwd * 0.2f + right * 0.12f).normalized);
+        Aim(B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), (fwd + Vector3.up * 0.15f).normalized);
+
+        // Les hanches sur le banc (dessus a 0,5 m), legerement en arriere du bord.
+        var hips = B(HumanBodyBones.Hips);
+        var target = seat + Vector3.up * 0.6f;
+        fig.position += target - hips.position;
+
+        // Gobelet dans la main droite.
+        var hand = B(HumanBodyBones.RightHand);
+        var previous = zone;
+        zone = hand;
+        var cup = Cylinder("Gobelet", Vector3.zero, 0.035f, 0.12f, 8, gold, false);
+        cup.transform.position = hand.position + fwd * 0.04f - Vector3.up * 0.04f;
+        cup.transform.rotation = Quaternion.identity;
+        cup.transform.localScale = Vector3.one / 0.92f;
+        zone = previous;
+
+        var head = B(HumanBodyBones.Head);
+        var arm = B(HumanBodyBones.RightUpperArm);
+
+        // Chaperon de couleur (coiffe des bourgeois et des nobles vers 1450), attache a la tete pour suivre ses mouvements.
+        var top = head.position + Vector3.up * 0.16f;
+        var hat = new GameObject("Chaperon").transform;
+        hat.SetParent(head, false);
+        hat.SetPositionAndRotation(top, fig.rotation);
+        hat.localScale = Vector3.one / 0.92f;
+        zone = hat;
+        Sphere("Bourrelet", new Vector3(0, 0, -0.01f), new Vector3(0.29f, 0.08f, 0.3f), hatColor);
+        // Calotte souple qui retombe sur le cote (la "patte" du chaperon), pas une coiffe rigide.
+        var crown = Sphere("Calotte", new Vector3(0.03f, 0.04f, -0.02f), new Vector3(0.27f, 0.1f, 0.26f), hatColor);
+        crown.transform.localRotation = Quaternion.Euler(0, 0, -12);
+        var flap = Sphere("Patte", new Vector3(0.13f, -0.02f, -0.03f), new Vector3(0.1f, 0.16f, 0.2f), hatColor);
+        flap.transform.localRotation = Quaternion.Euler(0, 0, 25);
+        if (tall)
+        {
+            // Cornette : longue bande d'etoffe qui pend dans le dos.
+            var tail = Box("Cornette", new Vector3(-0.04f, -0.2f, -0.15f), new Vector3(0.07f, 0.36f, 0.03f), hatColor, 0, false);
+            tail.transform.localRotation = Quaternion.Euler(-12, 0, 6);
+        }
+        zone = previous;
+        Object.DestroyImmediate(an);
+        var idle = go.AddComponent<GuestIdle>();
+        idle.head = head;
+        idle.arm = arm;
+        var so = new SerializedObject(idle);
+        so.FindProperty("phase").floatValue = phase;
+        so.FindProperty("armAxis").vector3Value = arm.InverseTransformDirection(right);
+        so.FindProperty("headAxis").vector3Value = head.InverseTransformDirection(Vector3.up);
+        so.FindProperty("nodAxis").vector3Value = head.InverseTransformDirection(right);
+        so.ApplyModifiedPropertiesWithoutUndo();
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (r is SkinnedMeshRenderer sk) { sk.updateWhenOffscreen = false; sk.quality = SkinQuality.Bone2; }
+        }
+    }
+
+    /// Tourne un os pour que la direction os -> os enfant pointe vers dir (espace monde).
+    static void Aim(Transform bone, Transform child, Vector3 dir)
+    {
+        if (bone == null || child == null) return;
+        bone.rotation = Quaternion.FromToRotation(child.position - bone.position, dir) * bone.rotation;
     }
 
     /// La devise sculptee au-dessus de la porte de la cour.

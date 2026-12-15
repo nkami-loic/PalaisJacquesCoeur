@@ -129,3 +129,10 @@ Nouvelles sources :
 | Fleur de lys accostée de deux cœurs, vitrail de la chapelle | attesté | motif du tympan |
 | Tableaux accrochés dans la salle | présentation muséale | anachronisme assumé : bulles d'information, pas décor d'époque |
 | Objets de table (aiguière, hanap, drageoir, boîte à épices) | reconstitution | usages de table du XVe siècle ; épices du Levant attestées pour le commerce |
+
+## Convives et table (15 décembre 2026)
+
+| Élément | Statut | Note |
+|---|---|---|
+| Convives (modèle « Low Poly Medieval Characters Lite », JustCreate, Asset Store) | reconstitution | un seul modèle d'homme en tenue simple ; chaperons rouges et bleus ajoutés, coiffe courante vers 1450 |
+| Melons servis sur la table (« Simple Fruits Package LITE », R&M Studios) | reconstitution, à vérifier | le pack ne contient que des melons (rendu proche de la pastèque) ; leur présence sur une table de Bourges en 1450 n'est pas sourcée |

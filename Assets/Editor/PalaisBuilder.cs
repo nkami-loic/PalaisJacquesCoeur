@@ -332,7 +332,8 @@ public static partial class PalaisBuilder
         for (float z = 17.6f; z <= 21.7f; z += 2f)
         {
             Sphere("Pain", new Vector3(x, 0.98f, z), new Vector3(0.3f, 0.16f, 0.24f), wood);
-            Sphere("Fruits", new Vector3(x, 1f, z + 0.5f), new Vector3(0.22f, 0.2f, 0.22f), red);
+            if (!Melon(new Vector3(x, 0.9f, z + 0.5f), z))
+                Sphere("Fruits", new Vector3(x, 1f, z + 0.5f), new Vector3(0.22f, 0.2f, 0.22f), red);
         }
     }
 
@@ -503,6 +504,35 @@ public static partial class PalaisBuilder
     {
         var d = to - from;
         Spawn(name, Frustum(r, r, d.magnitude, 8), from, iron, false).transform.rotation = Quaternion.FromToRotation(Vector3.up, d);
+    }
+
+    /// Melons sur la table (Asset Store : Simple Fruits Package LITE, R&M Studios), si le pack est importe :
+    /// un demi-melon et deux tranches par plat. Echelle reduite (melon brode de l'epoque, ~15 cm).
+    static bool Melon(Vector3 p, float seed)
+    {
+        const string dir = "Assets/R&M Studios/Simple Fruits Package- LITE (Stylized, Hand-painted, 3D) #2/Prefab/";
+        var half = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "melonHalved.prefab");
+        var slice = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "melonSliced.prefab");
+        if (half == null || slice == null) return false;
+        Cylinder("Plat", p, 0.2f, 0.02f, 14, gold, false);
+        Place(half, p + Vector3.up * 0.02f, Quaternion.Euler(0, seed * 37f, 0), 0.55f);
+        Place(slice, p + new Vector3(0.13f, 0.02f, 0.06f), Quaternion.Euler(0, seed * 53f + 40f, 0), 0.55f);
+        Place(slice, p + new Vector3(-0.12f, 0.02f, -0.08f), Quaternion.Euler(0, seed * 71f - 30f, 0), 0.55f);
+        return true;
+    }
+
+    static void Place(GameObject prefab, Vector3 pos, Quaternion rot, float scale)
+    {
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, zone);
+        PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        go.transform.SetPositionAndRotation(pos, rot);
+        go.transform.localScale = Vector3.one * scale;
+        // pose le fond de l'objet sur le plat
+        var b = new Bounds(pos, Vector3.zero);
+        foreach (var r in go.GetComponentsInChildren<Renderer>()) { b = r.bounds; break; }
+        foreach (var r in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+        go.transform.position += Vector3.up * (pos.y - b.min.y);
+        foreach (var c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
     }
 
     static void Candle(Vector3 p)

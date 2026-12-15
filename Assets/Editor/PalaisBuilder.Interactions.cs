@@ -380,6 +380,18 @@ public static partial class PalaisBuilder
             c.center = new Vector3(0, 0.45f, 0);
             c.height = 1.1f;
             c.radius = 0.25f;
+            var rs = guest.GetComponentsInChildren<SkinnedMeshRenderer>();
+            if (rs.Length > 0)
+            {
+                // Personnage importe : la capsule couvre le buste assis (hanches -> tete).
+                var b = rs[0].bounds;
+                foreach (var r in rs) b.Encapsulate(r.bounds);
+                float top = b.max.y, bottom = 0.55f;
+                var mid = new Vector3(guest.transform.position.x, (top + bottom) / 2, guest.transform.position.z);
+                c.center = guest.transform.InverseTransformPoint(mid);
+                c.height = (top - bottom) / guest.transform.lossyScale.y;
+                c.radius = 0.28f / guest.transform.lossyScale.y;
+            }
             guest.gameObject.AddComponent<XRSimpleInteractable>();
             var cheer = guest.gameObject.AddComponent<ClickReaction>();
             UnityEditor.Events.UnityEventTools.AddPersistentListener(cheer.onClick, guest.ToastNow);

@@ -71,6 +71,13 @@ public class VisitMenu : MonoBehaviour
 
     void OnDestroy() => toggle.Dispose();
 
+    static string VignetteLabel() => VisitSettings.ComfortVignette switch
+    {
+        0 => VisitSettings.T("non", "off"),
+        1 => VisitSettings.T("légère", "light"),
+        _ => VisitSettings.T("normale", "normal"),
+    };
+
     void OnToggle(InputAction.CallbackContext _) => SetOpen(!open);
 
     // Casque retire ou menu Meta ouvert : la visite se met en pause (le menu attend le visiteur).
@@ -83,8 +90,21 @@ public class VisitMenu : MonoBehaviour
         SetOpen(true);
     }
 
+    bool handMenuWas;
+
+    /// Mains (sans manettes) : le geste "menu" de la main gauche (pincer, paume vers soi) ouvre ou ferme le menu.
+    void PollHandMenu()
+    {
+        var hand = UnityEngine.XR.Hands.MetaAimHand.left;
+        bool pressed = hand != null && hand.added
+            && (hand.aimFlags.ReadValue() & (int)UnityEngine.XR.Hands.MetaAimFlags.MenuPressed) != 0;
+        if (pressed && !handMenuWas) SetOpen(!open);
+        handMenuWas = pressed;
+    }
+
     void Update()
     {
+        PollHandMenu();
         if (open && Time.unscaledTime >= nextRefresh)
         {
             nextRefresh = Time.unscaledTime + 0.25f;
@@ -209,8 +229,10 @@ public class VisitMenu : MonoBehaviour
             () => VisitSettings.GuideVisible = !VisitSettings.GuideVisible);
 
         y -= 90;
-        Btn(rect, new Vector2(0, y), 920, () => VisitSettings.T("Portail en réalité mixte au démarrage (Quest) : ", "Mixed reality portal at start (Quest): ")
+        Btn(rect, new Vector2(-235, y), 450, () => VisitSettings.T("Portail (réalité mixte) : ", "Mixed reality portal: ")
             + YesNo(VisitSettings.MixedRealityPortal), () => VisitSettings.MixedRealityPortal = !VisitSettings.MixedRealityPortal, 32);
+        Btn(rect, new Vector2(235, y), 450, () => VisitSettings.T("Vignette anti-nausée : ", "Comfort vignette: ") + VignetteLabel(),
+            () => VisitSettings.ComfortVignette = VisitSettings.ComfortVignette + 1, 32);
 
         y -= 100;
         VolumeRow(rect, new Vector2(-235, y), () => VisitSettings.T("Voix ", "Voice ") + Percent(VisitSettings.VoiceVolume),
@@ -237,8 +259,8 @@ public class VisitMenu : MonoBehaviour
         answer.alignment = TextAlignmentOptions.Top;
 
         help = Text(rect, new Vector2(0, -600), new Vector2(940, 50), 28, new Color(Linen.r, Linen.g, Linen.b, 0.7f));
-        labels.Add((help, () => VisitSettings.T("Bouton Menu de la manette gauche : ouvrir / fermer ce menu",
-            "Left controller Menu button: open / close this menu")));
+        labels.Add((help, () => VisitSettings.T("Bouton Menu de la manette gauche (ou pincer, paume gauche vers soi) : ouvrir / fermer ce menu",
+            "Left controller Menu button (or pinch, left palm facing you): open / close this menu")));
         Refresh();
     }
 
@@ -296,6 +318,10 @@ public class VisitMenu : MonoBehaviour
         var r = Rect("Texte", parent, pos, size);
         var t = r.gameObject.AddComponent<TextMeshProUGUI>();
         t.fontSize = fontSize;
+        // Textes longs (anglais, reponses) : la taille baisse un peu plutot que de deborder.
+        t.enableAutoSizing = true;
+        t.fontSizeMax = fontSize;
+        t.fontSizeMin = fontSize * 0.7f;
         t.color = color;
         t.alignment = TextAlignmentOptions.Center;
         t.textWrappingMode = TextWrappingModes.Normal;

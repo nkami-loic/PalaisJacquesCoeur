@@ -1,0 +1,38 @@
+[
+ {
+  "id": "m1_macee",
+  "who": "Macée de Léodepart",
+  "voice": "13257028",
+  "text": "Je suis Macée de Léodepart, l'épouse de Jacques. Mon père, Lambert, était prévôt de Bourges. Ce soir, toute la maison fête notre fils Jean.",
+  "text_en": "I am Macée de Léodepart, Jacques's wife. My father, Lambert, was provost of Bourges. Tonight, the whole house celebrates our son Jean.",
+  "status": "attested",
+  "sources": "source-wiki-jc (mariage, Lambert de Léodepart prévôt), source-wiki-macee, source-wiki-jean (fête de septembre 1450)"
+ },
+ {
+  "id": "m2_macee",
+  "who": "Macée de Léodepart",
+  "voice": "13257028",
+  "text": "Jacques court les routes et les mers pour ses affaires. Notre maison de Bourges, c'est moi qui la tiens.",
+  "text_en": "Jacques travels the roads and the seas for his business. Our house in Bourges is mine to run.",
+  "status": "interpretation",
+  "sources": "Interprétation scénarisée : rôle domestique plausible, non documenté précisément."
+ },
+ {
+  "id": "j1_jean",
+  "who": "Jean Cœur",
+  "voice": "06687457",
+  "text": "Je suis Jean, le fils de Jacques Cœur. Le chapitre m'a élu archevêque de Bourges quand j'avais vingt-cinq ans.",
+  "text_en": "I am Jean, Jacques Cœur's son. The chapter elected me archbishop of Bourges when I was twenty-five.",
+  "status": "attested",
+  "sources": "source-wiki-jean (élu à 25 ans, archevêque à partir du 2 septembre 1446)"
+ },
+ {
+  "id": "j2_jean",
+  "who": "Jean Cœur",
+  "voice": "06687457",
+  "text": "Le pape a fait attendre ma confirmation quatre ans. En ce mois de septembre 1450, je fais enfin mon entrée solennelle à Bourges, et mon père donne une fête splendide.",
+  "text_en": "The pope kept me waiting four years for confirmation. This September of 1450, I finally make my solemn entry into Bourges, and my father gives a splendid feast.",
+  "status": "attested",
+  "sources": "source-wiki-jean (quatre ans d'attente, entrée solennelle en septembre 1450, fête à l'hôtel)"
+ }
+]

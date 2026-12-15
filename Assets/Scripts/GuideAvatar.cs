@@ -86,7 +86,7 @@ public class GuideAvatar : MonoBehaviour
 
         // Parole : la tete suit l'intensite de la voix.
         float level = 0;
-        if (guide.Speaking && voice != null && voice.isPlaying)
+        if (guide.GuideSpeaking && voice != null && voice.isPlaying)
         {
             voice.GetOutputData(samples, 0);
             for (int i = 0; i < samples.Length; i++) level += samples[i] * samples[i];
@@ -97,19 +97,19 @@ public class GuideAvatar : MonoBehaviour
         head.localRotation = headRest * Quaternion.Euler(-4f + talk * 9f * Mathf.Sin(t * 9f), Mathf.Sin(t * 0.7f) * 6f, 0);
 
         // Montre du bras ce dont il parle, pendant qu'il parle.
-        bool pointing = guide.Speaking && shownLine >= 0 && shownLine < stops.Length && stops[shownLine].point;
+        bool pointing = guide.GuideSpeaking && shownLine >= 0 && shownLine < stops.Length && stops[shownLine].point;
         Quaternion armTarget = pointRest;
         if (pointing)
         {
             var dir = stops[shownLine].pointAt - pointingArm.position;
             armTarget = Quaternion.Inverse(pointingArm.parent.rotation) * Quaternion.FromToRotation(Vector3.down, dir.normalized);
         }
-        else if (guide.Speaking)
+        else if (guide.GuideSpeaking)
             armTarget = pointRest * Quaternion.Euler(-35f - talk * 15f, 0, -10f);
         pointingArm.localRotation = Quaternion.Slerp(pointingArm.localRotation, armTarget, Time.deltaTime * 3f);
         // L'autre main accompagne la parole (gestes amples sur les syllabes fortes).
         var restTarget = restRest * Quaternion.Euler(Mathf.Sin(t * 1.1f) * 3f, 0, 0);
-        if (guide.Speaking && !moving)
+        if (guide.GuideSpeaking && !moving)
             restTarget = restRest * Quaternion.Euler(-20f - talk * 30f + Mathf.Sin(t * 2.3f) * 8f, 0, 12f + talk * 10f);
         restingArm.localRotation = Quaternion.Slerp(restingArm.localRotation, restTarget, Time.deltaTime * 4f);
 
@@ -139,7 +139,7 @@ public class GuideAvatar : MonoBehaviour
                 var d = transform.InverseTransformDirection(stops[shownLine].pointAt - transform.position);
                 turn += Mathf.Clamp(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg * 0.25f, -18f, 18f);
             }
-            if (guide.Speaking) lean = -1.5f + talk * 2.5f * Mathf.Sin(t * 7f);
+            if (guide.GuideSpeaking) lean = -1.5f + talk * 2.5f * Mathf.Sin(t * 7f);
             var target = bodyRest * Quaternion.Euler(lean, turn, Mathf.Sin(t * 0.9f) * 0.8f);
             body.localRotation = Quaternion.Slerp(body.localRotation, target, Time.deltaTime * 4f);
             body.localPosition = bodyPos + Vector3.up * Mathf.Sin(t * 1.6f) * 0.004f;

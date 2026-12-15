@@ -44,6 +44,11 @@ public class VisitGuide : MonoBehaviour
     /// Replique en cours ou derniere dite (-1 avant la premiere).
     public int CurrentLine { get; private set; } = -1;
     public bool Speaking => speaking;
+    /// Vrai seulement quand c'est Jacques Coeur qui parle (pas un autre personnage).
+    public bool GuideSpeaking => speaking && speaker == null;
+    /// Personnage qui parle en ce moment (null : le guide).
+    public AudioSource Speaker => speaker;
+    AudioSource speaker;
     SoundGroup windGroup;
 
     void Start()
@@ -79,9 +84,13 @@ public class VisitGuide : MonoBehaviour
 
     /// Fait parler le guide sur un detail vise par le visiteur (point d'interet).
     /// Refuse si le guide parle deja ; note = precision affichee seulement en sous-titre.
-    public bool SayExtra(Line line)
+    public bool SayExtra(Line line) => SayExtra(line, null);
+
+    /// Replique d'un autre personnage, jouee depuis sa propre source (sous-titres partages).
+    public bool SayExtra(Line line, AudioSource from)
     {
         if (speaking || VisitSettings.Paused) return false;
+        speaker = from;
         StartCoroutine(Say(line, false));
         return true;
     }
@@ -89,9 +98,11 @@ public class VisitGuide : MonoBehaviour
     IEnumerator Say(Line line, bool narration)
     {
         speaking = true;
+        if (narration) speaker = null;
+        var source = speaker != null ? speaker : voice;
         bool en = VisitSettings.English && line.clipEn != null;
-        voice.clip = en ? line.clipEn : line.clip;
-        voice.Play();
+        source.clip = en ? line.clipEn : line.clip;
+        source.Play();
         bool last = narration && next >= lines.Length;
         if (last && finale != null) finale.Begin();
 
@@ -99,7 +110,7 @@ public class VisitGuide : MonoBehaviour
         var sentences = SplitSentences(en ? line.textEn : line.text);
         int total = 0;
         foreach (var s in sentences) total += s.Length;
-        float length = voice.clip != null ? voice.clip.length : 4f;
+        float length = source.clip != null ? source.clip.length : 4f;
         subtitlePanel.SetActive(VisitSettings.Subtitles);
         foreach (var s in sentences)
         {
@@ -109,6 +120,7 @@ public class VisitGuide : MonoBehaviour
         subtitlePanel.SetActive(false);
         yield return new WaitForSeconds(gap);
         speaking = false;
+        speaker = null;
     }
 
     static string[] SplitSentences(string text)

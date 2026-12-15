@@ -107,3 +107,25 @@ https://www.herodote.net/La_demeure_magnifique_de_Jacques_Coeur-synthese-3543-45
 
 Les invités du banquet sont une mise en scène (reconstruction) : aucune source ne décrit une fête précise en 1450.
 La coiffe en hennin de deux invitées suit la mode de la cour vers 1440-1480 (reconstruction).
+
+## Ajouts du 15 décembre 2026 : tableaux, proches, armoiries
+
+Nouvelles sources :
+- **source-wiki-jean** : https://fr.wikipedia.org/wiki/Jean_C%C5%93ur (élu archevêque de Bourges à 25 ans, à partir du 2 septembre 1446 ; confirmation après quatre ans ; entrée solennelle à Bourges en septembre 1450, fête splendide donnée par son père en son hôtel, « alors bien près d'être complètement terminé »).
+- **source-wiki-macee** : https://fr.wikipedia.org/wiki/Mac%C3%A9e_de_L%C3%A9odepart (fille de Lambert de Léodepart, prévôt de Bourges ; mariage vers 1418 ou 1420 selon les pages ; morte début 1453).
+- **armorial-berry** : https://fr.wikipedia.org/wiki/Armorial_des_familles_du_Berry (« D'azur, à la fasce d'or, chargée de trois coquilles de sable, accompagnée de trois cœurs de gueules »).
+- **wiki-palais (tympan)** : le tympan du vitrail de la chapelle montre « une grande fleur de lys accostée de deux cœurs ».
+- **commons-karlvii** : https://commons.wikimedia.org/wiki/File:KarlVII.jpg (Jean Fouquet, Louvre INV 9106 ; datation 1444 ou vers 1450-1455 selon les sources) ; **wiki-portrait-charles7** pour l'inscription du cadre.
+- **commons-atlas-catalan** : https://commons.wikimedia.org/wiki/File:1375_Atlas_Catalan,_Eastern_Mediterranean_01.jpg (Abraham Cresques, 1375, BnF).
+- **commons-jc-suiveur-fouquet** : https://commons.wikimedia.org/wiki/File:Jacques_Coeur,_by_follower_of_Jean_Fouquet.jpg (lot Christie's ; date et musée inconnus).
+
+| Élément | Statut | Note |
+|---|---|---|
+| Macée de Léodepart, épouse ; père prévôt de Bourges | attesté | `Docs/personnages.json` m1 |
+| Macée « tient la maison » | interprétation | rôle plausible, non documenté (m2) |
+| Jean Cœur, archevêque élu à 25 ans ; entrée solennelle de septembre 1450 et fête | attesté | j1, j2 : la « Nuit de 1450 » peut être lue comme cette fête |
+| Armoiries de Jacques Cœur | attesté | disposition des cœurs (2 et 1) non précisée par la source : choix graphique |
+| Armoiries peintes dans les fenêtres de la cour | reconstitution | aucune source ne les place dans des vitraux ; les blasons sont attestés en sculpture |
+| Fleur de lys accostée de deux cœurs, vitrail de la chapelle | attesté | motif du tympan |
+| Tableaux accrochés dans la salle | présentation muséale | anachronisme assumé : bulles d'information, pas décor d'époque |
+| Objets de table (aiguière, hanap, drageoir, boîte à épices) | reconstitution | usages de table du XVe siècle ; épices du Levant attestées pour le commerce |

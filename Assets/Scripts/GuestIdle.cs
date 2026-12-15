@@ -20,6 +20,16 @@ public class GuestIdle : MonoBehaviour
         nextToast = Time.time + Random.Range(3f, 12f);
     }
 
+    /// Le visiteur trinque avec lui : il leve son gobelet tout de suite.
+    public void ToastNow()
+    {
+        if (Time.time - toastStart < 2.6f) return;
+        toastStart = Time.time;
+        nextToast = Time.time + Random.Range(8f, 18f);
+    }
+
+    public bool Toasting => Time.time - toastStart < 2.6f;
+
     void Update()
     {
         float t = Time.time + phase;

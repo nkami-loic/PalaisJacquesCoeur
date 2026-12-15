@@ -202,6 +202,53 @@ public static partial class PalaisBuilder
         }), false, true);
         stainedShip = Lit("VitrailNavire", Color.black, ship, null, 0.6f, 0, Color.white * 1.6f, ship);
 
+        // Armoiries de Jacques Coeur en vitrail : d'azur a la fasce d'or chargee de trois coquilles de sable,
+        // accompagnee de trois coeurs de gueules (armorial du Berry ; disposition 2 et 1 choisie, non precisee par la source).
+        var armsTex = Save("vitrail_armoiries", Paint((u, v) =>
+        {
+            float x = (u - .5f) / .36f;                      // -1..1 sur la largeur de l'ecu
+            float top = .9f, bottom = .1f, sides = .42f;
+            bool inShield = Mathf.Abs(x) <= 1 && v <= top &&
+                (v >= sides || (v - bottom) / (sides - bottom) >= Mathf.Pow(Mathf.Abs(x), 1.6f));
+            float edge = Mathf.Min(1 - Mathf.Abs(x), top - v);
+            if (!inShield) return Shade(Palette.WindowGlow, .45f + .5f * Noise(u, v, 9));
+            if (edge < .03f) return new Color(.05f, .03f, .02f);
+            Color c = Palette.Blue;
+            if (v > .5f && v < .64f)
+            {
+                c = Palette.Gold;
+                foreach (var sx in new[] { .34f, .5f, .66f })
+                    if (Shell((u - sx) / .045f, (v - .565f) / .045f) > 0) c = new Color(.03f, .03f, .03f);
+            }
+            foreach (var (hx, hy) in new[] { (.38f, .76f), (.62f, .76f), (.5f, .32f) })
+                if (Heart((u - hx) / .06f, (v - hy) / .06f)) c = Palette.Red;
+            return Shade(c, .85f + .35f * Noise(u, v, 40));
+        }), false, true);
+        arms = Lit("VitrailArmoiries", Color.black, armsTex, null, 0.6f, 0, Color.white * 1.4f, armsTex);
+
+        // Tympan du vitrail de la chapelle : une grande fleur de lys accostee de deux coeurs (motif atteste).
+        var lys = Save("vitrail_tympan", Paint((u, v) =>
+        {
+            float gx = u * 10 + Noise(u, v, 5) * .6f, gy = v * 8 + Noise(v, u, 5) * .6f;
+            bool lead = Mathf.Abs(gx - Mathf.Round(gx)) < .04f || Mathf.Abs(gy - Mathf.Round(gy)) < .04f;
+            Color c = Palette.Blue;
+            float x = u - .5f, ax = Mathf.Abs(x);
+            // Petale central en amande, petales lateraux recourbes, bande et pied.
+            bool center = v > .38f && v < .9f && ax < .07f * Mathf.Sin(Mathf.PI * (v - .38f) / .52f) + .01f;
+            // Petales lateraux : ils montent depuis la bande puis s'enroulent vers l'exterieur et retombent.
+            float dx = ax - .15f, dy = v - .5f;
+            float r = Mathf.Sqrt(dx * dx + dy * dy), ang = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
+            float k = Mathf.Clamp01((ang + 60f) / 240f);
+            bool side = (ang > -60f || ang > 170f) && Mathf.Abs(r - .085f) < .012f + .024f * k;
+            bool band = v > .36f && v < .42f && ax < .13f;
+            bool foot = v > .16f && v < .36f && ax < .05f * (1 - (.36f - v) * 2.2f) + .02f && ax < .06f;
+            if (center || side || band || foot) c = Palette.Gold;
+            foreach (var hx in new[] { .16f, .84f })
+                if (Heart((u - hx) / .075f, (v - .52f) / .075f)) c = Palette.Red;
+            return lead && c == Palette.Blue ? new Color(.02f, .02f, .02f) : Shade(c, .85f + .4f * Noise(u, v, 40));
+        }), false, true);
+        tympan = Lit("VitrailTympan", Color.black, lys, null, 0.6f, 0, Color.white * 1.6f, lys);
+
         Color Emblem(float u, float v, Color field, float aspect)
         {
             float Y = v * aspect;

@@ -15,7 +15,7 @@ public static partial class PalaisBuilder
     const string ScenePath = "Assets/Scenes/Palais1450.unity";
 
     static Material stone, stoneDark, cobble, slate, wood, tiles, plaster, linen, gold, red, iron,
-        glassWarm, stained, stainedShip, tapestry, banner, vault, flame, fire, star, moon, blue;
+        glassWarm, stained, stainedShip, tapestry, banner, vault, flame, fire, star, moon, blue, arms, tympan;
     static Transform zone;
 
     [MenuItem("Palais/Construire la scene")]
@@ -148,6 +148,9 @@ public static partial class PalaisBuilder
         Box("Vitre", c + new Vector3(0, 0, -0.02f), new Vector3(w, h, 0.04f), glassWarm, 0.6f, false);
         Box("MeneauV", c + new Vector3(0, 0, -0.07f), new Vector3(0.09f, h, 0.08f), stoneDark, 1f, false);
         Box("MeneauH", c + new Vector3(0, h * 0.12f, -0.07f), new Vector3(w, 0.09f, 0.08f), stoneDark, 1f, false);
+        // Armoiries de Jacques Coeur peintes dans les deux jours du haut (reconstitution).
+        foreach (float s in new[] { -1f, 1f })
+            Box("Armoiries", c + new Vector3(s * w / 4, h * 0.31f, -0.046f), new Vector3(w * 0.36f, w * 0.42f, 0.01f), arms, 0, false);
         foreach (float s in new[] { -1f, 1f })
             Box("Piedroit", c + new Vector3(s * (w / 2 + 0.08f), 0, -0.09f), new Vector3(0.16f, h + 0.2f, 0.18f), stone, 1f, false);
         Box("Appui", c + new Vector3(0, -h / 2 - 0.1f, -0.12f), new Vector3(w + 0.45f, 0.14f, 0.26f), stone, 1f, false);
@@ -350,7 +353,8 @@ public static partial class PalaisBuilder
         }
         foreach (float z in new[] { 18.6f, 23.5f })
             StainedWindow(new Vector3(x1 - 0.02f, 2.5f, z), 90, 1.2f, 2.4f, stained);
-        StainedWindow(new Vector3(cx, 3.6f, z1 - 0.02f), 0, 2.4f, 3.4f, stained); // le vitrail au navire est dans la chambre des Galées, pas dans la chapelle
+        StainedWindow(new Vector3(cx, 3.6f, z1 - 0.02f), 0, 2.4f, 3.4f, stained);
+        Box("Tympan", new Vector3(cx, 4.75f, z1 - 0.055f), new Vector3(1.3f, 0.95f, 0.01f), tympan, 0, false); // fleur de lys accostee de deux coeurs (attestee) // le vitrail au navire est dans la chambre des Galées, pas dans la chapelle
 
         Box("Marche", new Vector3(cx, 0.1f, z1 - 1.4f), new Vector3(4, 0.2f, 2.6f), stone, 1f);
         Box("Autel", new Vector3(cx, 0.7f, z1 - 0.8f), new Vector3(2.2f, 1f, 0.8f), stone, 1f);

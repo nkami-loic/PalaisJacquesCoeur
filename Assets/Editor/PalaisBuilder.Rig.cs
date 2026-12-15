@@ -30,7 +30,9 @@ public static partial class PalaisBuilder
         foreach (var g in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Samples" }))
         {
             var p = AssetDatabase.GUIDToAssetPath(g);
-            if (p.EndsWith("/XR Origin (XR Rig).prefab")) prefabPath = p;
+            if (p.EndsWith("/XR Origin (XR Rig).prefab") && prefabPath == null) prefabPath = p;
+            // Rig "mains + manettes" (XR Hands) : le Quest passe aux mains quand on pose les manettes.
+            if (p.EndsWith("/XR Origin Hands (XR Rig).prefab")) { prefabPath = p; break; }
         }
         if (prefabPath == null) throw new System.Exception("Prefab XR Origin introuvable : importer XRI Starter Assets.");
 

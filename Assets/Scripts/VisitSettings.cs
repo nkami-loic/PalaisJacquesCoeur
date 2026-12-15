@@ -15,6 +15,8 @@ public static class VisitSettings
     public static float VoiceVolume { get => PlayerPrefs.GetFloat("voiceVol", 1f); set => SetF("voiceVol", value); }
     /// Sur Quest : la visite commence dans ta piece (passthrough), un portail s'ouvre vers 1450.
     public static bool MixedRealityPortal { get => PlayerPrefs.GetInt("portal", 1) == 1; set => Set("portal", value ? 1 : 0); }
+    /// Vignette anti-nausee pendant les deplacements : 0 = non, 1 = legere, 2 = normale.
+    public static int ComfortVignette { get => PlayerPrefs.GetInt("vignette", 2); set => Set("vignette", ((value % 3) + 3) % 3); }
     public static float AmbientVolume { get => PlayerPrefs.GetFloat("ambientVol", 0.8f); set => SetF("ambientVol", value); }
 
     /// Visite en pause (menu ouvert).

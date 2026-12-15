@@ -19,10 +19,11 @@ os.makedirs(TMP, exist_ok=True)
 
 
 def items():
-    for name in ("narration.json", "questions.json", "pois.json"):
+    for name in ("narration.json", "questions.json", "pois.json", "personnages.json"):
         for entry in json.load(io.open(os.path.join(ROOT, "Docs", name), encoding="utf-8")):
-            yield entry["id"], "fr", entry["text"]
-            yield entry["id"] + "_en", "en", entry["text_en"]
+            voice = entry.get("voice", VOICE)
+            yield entry["id"], "fr", entry["text"], voice
+            yield entry["id"] + "_en", "en", entry["text_en"], voice
 
 
 def norm(s):
@@ -30,8 +31,8 @@ def norm(s):
     return re.sub(r"[^a-z0-9àâçéèêëîïôûùüÿœ ]+", " ", s).split()
 
 
-def speak(text, lang, seed, path):
-    body = json.dumps({"model": "tts-1", "voice": VOICE, "input": text, "response_format": "wav",
+def speak(text, lang, seed, path, voice=VOICE):
+    body = json.dumps({"model": "tts-1", "voice": voice, "input": text, "response_format": "wav",
                        "speed": 0.88, "seed": seed, "language": lang}).encode()
     req = urllib.request.Request(API, body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
@@ -42,7 +43,7 @@ def speak(text, lang, seed, path):
 
 
 model = whisper.load_model("small")
-for key, lang, text in items():
+for key, lang, text, voice in items():
     if ONLY and key not in ONLY:
         continue
     if not ONLY and os.path.exists(os.path.join(OUT, key + ".wav")):
@@ -50,7 +51,7 @@ for key, lang, text in items():
     best = (-1, None)
     for seed in SEEDS:
         path = os.path.join(TMP, f"{key}_{seed}.wav")
-        speak(text, lang, seed, path)
+        speak(text, lang, seed, path, voice)
         heard = model.transcribe(path, language=lang)["text"]
         score = difflib.SequenceMatcher(None, norm(text), norm(heard)).ratio()
         print(f"{key} seed {seed}: {score:.2f} | {heard.strip()[:90]}", flush=True)

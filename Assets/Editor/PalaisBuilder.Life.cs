@@ -99,12 +99,16 @@ public static partial class PalaisBuilder
         Avatar(life, guide, cam.transform);
         Menu(life, cam.transform);
         PointsOfInterest(life, guide);
+        PaintingsOnWalls(life, cam.transform);
+        var relatives = KeyCharacters(life, guide, cam.transform);
+        TableObjects(life, cam.transform);
+        MoreInteractions(life);
 
         // Les voix restent seches (comprehension) ; la musique et les ambiances baissent quand on parle.
         var answers = Object.FindFirstObjectByType<VisitMenu>().answerVoice;
         guide.voice.bypassReverbZones = true;
         answers.bypassReverbZones = true;
-        guideGo.AddComponent<AudioDucker>().voices = new[] { guide.voice, answers };
+        guideGo.AddComponent<AudioDucker>().voices = new[] { guide.voice, answers }.Concat(relatives).ToArray();
         Portal(rig);
     }
 
@@ -401,6 +405,7 @@ public static partial class PalaisBuilder
             if (t.Contains("Move") && !t.Contains("Grab") || t.Contains("Teleport") || t.Contains("Turn"))
                 controller.locomotionVignetteProviders.Add(new LocomotionVignetteProvider { locomotionProvider = provider, enabled = true });
         }
+        vignette.AddComponent<VignetteSetting>();
         EditorUtility.SetDirty(controller);
     }
 

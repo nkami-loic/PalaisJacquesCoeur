@@ -1,0 +1,44 @@
+[
+ {
+  "id": "t1_charles7",
+  "image": "Charles7_Fouquet.jpg",
+  "title": "Portrait de Charles VII",
+  "title_en": "Portrait of Charles VII",
+  "credit": "Jean Fouquet · milieu du XVe siècle · musée du Louvre",
+  "credit_en": "Jean Fouquet · mid-15th century · Louvre Museum",
+  "text": "Le roi que sert Jacques Cœur : il en a fait son argentier en 1439. Sur le cadre, une inscription du XVe siècle : « Le très victorieux roi de France ».",
+  "text_en": "The king Jacques Cœur serves: he made him his treasurer (argentier) in 1439. On the frame, a 15th-century inscription: \"The most victorious king of France\".",
+  "note": "Les sources datent le tableau entre 1444 et 1455.",
+  "note_en": "Sources date the painting between 1444 and 1455.",
+  "status": "attested",
+  "sources": "commons-karlvii (Louvre INV 9106), wiki-portrait-charles7 (inscription), source-wiki-jc (argentier 1439)"
+ },
+ {
+  "id": "t2_atlas",
+  "image": "Atlas_Catalan_Levant.jpg",
+  "title": "Atlas catalan : la Méditerranée orientale",
+  "title_en": "Catalan Atlas: the eastern Mediterranean",
+  "credit": "Abraham Cresques · 1375 · Bibliothèque nationale de France",
+  "credit_en": "Abraham Cresques · 1375 · National Library of France",
+  "text": "La Méditerranée vue par les cartographes de Majorque. C'est vers ces ports du Levant que naviguaient les galées de Jacques Cœur, chargées au retour d'épices et de soieries.",
+  "text_en": "The Mediterranean as seen by the mapmakers of Majorca. Jacques Cœur's galleys sailed to these Levant ports, and came back loaded with spices and silks.",
+  "note": "",
+  "note_en": "",
+  "status": "attested",
+  "sources": "commons-atlas-catalan (BnF), source-wiki-jc et herodote-001 (commerce du Levant)"
+ },
+ {
+  "id": "t3_portrait_jc",
+  "image": "JacquesCoeur_suiveur_Fouquet.jpg",
+  "title": "Portrait de Jacques Cœur",
+  "title_en": "Portrait of Jacques Cœur",
+  "credit": "Suiveur de Jean Fouquet · date inconnue",
+  "credit_en": "Follower of Jean Fouquet · date unknown",
+  "text": "Jacques Cœur en costume rouge brodé de fleurs de lys, une ville au loin. On ignore quand ce portrait a été peint.",
+  "text_en": "Jacques Cœur in a red costume embroidered with fleurs-de-lis, a town in the distance. Nobody knows when this portrait was painted.",
+  "note": "Œuvre passée en vente chez Christie's ; aucun portrait sûr de son vivant n'est connu.",
+  "note_en": "Sold at Christie's; no reliable portrait from his lifetime is known.",
+  "status": "interpretation",
+  "sources": "commons-jc-suiveur-fouquet (lot Christie's 5720779)"
+ }
+]

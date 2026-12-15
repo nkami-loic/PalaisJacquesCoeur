@@ -6,7 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 /// Detail du palais que le visiteur peut viser (rayon de la manette) : un point dore pulse ;
 /// a la gachette (ou en saisissant), Jacques Coeur en parle.
 [RequireComponent(typeof(XRSimpleInteractable))]
-public class PointOfInterest : MonoBehaviour
+public class PointOfInterest : MonoBehaviour, IDwellTarget
 {
     public VisitGuide guide;
     public VisitGuide.Line line;
@@ -47,6 +47,8 @@ public class PointOfInterest : MonoBehaviour
     void OnHoverExit(HoverExitEventArgs a) => hovered = interactable.isHovered;
     void OnSelect(SelectEnterEventArgs a) => Tell();
     void OnActivate(ActivateEventArgs a) => Tell();
+
+    public void Dwell() => Tell();
 
     /// Fait parler le guide (public pour les tests).
     public bool Tell()

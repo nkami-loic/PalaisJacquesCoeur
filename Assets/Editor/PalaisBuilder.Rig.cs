@@ -57,6 +57,8 @@ public static partial class PalaisBuilder
             so.ApplyModifiedProperties();
         }
 
+        ControllerHands(rig);
+
         // Corps un peu plus large : on ne frole plus les murs au point de voir a travers.
         var body = rig.GetComponent<CharacterController>();
         body.radius = 0.2f;
@@ -68,5 +70,46 @@ public static partial class PalaisBuilder
         var go = new GameObject(name, typeof(BoxCollider));
         go.transform.position = center;
         go.GetComponent<BoxCollider>().size = size;
+    }
+
+    /// Reglage de la main sur la manette (position du modele de main dans le repere de la manette).
+    public static Vector3 HandOffset = new Vector3(-0.025f, -0.035f, -0.05f), HandEuler = new Vector3(0, 0, 90);
+
+    /// Mains virtuelles (modele XR Hands) qui tiennent les manettes ; le modele de manette est masque.
+    static void ControllerHands(GameObject rig)
+    {
+        foreach (var side in new[] { "Left", "Right" })
+        {
+            var controller = FindDeep(rig.transform, side + " Controller");
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Samples/XR Hands/1.7.3/HandVisualizer/Models/{side}Hand.fbx");
+            if (controller == null || model == null) continue;
+            var visual = FindDeep(controller, side + " Controller Visual");
+            if (visual != null)
+                foreach (var r in visual.GetComponentsInChildren<Renderer>(true)) { r.enabled = false; PrefabUtility.RecordPrefabInstancePropertyModifications(r); }
+
+            var hand = (GameObject)Object.Instantiate(model, controller);
+            hand.name = "MainManette";
+            float m = side == "Left" ? 1f : -1f;
+            hand.transform.localPosition = new Vector3(HandOffset.x * m, HandOffset.y, HandOffset.z);
+            hand.transform.localRotation = Quaternion.Euler(HandEuler.x, HandEuler.y * m, HandEuler.z * m);
+            foreach (var r in hand.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var ch = hand.AddComponent<ControllerHand>();
+            ch.node = side == "Left" ? UnityEngine.XR.XRNode.LeftHand : UnityEngine.XR.XRNode.RightHand;
+            ch.root = hand.transform;
+            string p = side == "Left" ? "L_" : "R_";
+            Transform[] Chain(params string[] names) => System.Array.ConvertAll(names, n => FindDeep(hand.transform, p + n));
+            ch.index = Chain("IndexProximal", "IndexIntermediate", "IndexDistal");
+            ch.middle = Chain("MiddleProximal", "MiddleIntermediate", "MiddleDistal");
+            ch.ring = Chain("RingProximal", "RingIntermediate", "RingDistal");
+            ch.little = Chain("LittleProximal", "LittleIntermediate", "LittleDistal");
+            ch.thumb = Chain("ThumbProximal", "ThumbDistal");
+        }
+    }
+
+    static Transform FindDeep(Transform t, string name)
+    {
+        if (t.name == name) return t;
+        foreach (Transform c in t) { var f = FindDeep(c, name); if (f != null) return f; }
+        return null;
     }
 }

@@ -6,7 +6,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 /// Proche de Jacques Coeur avec qui le visiteur peut parler : viser + gachette, il dit sa replique suivante.
 /// Il se tourne vers le visiteur et s'anime pendant qu'il parle.
 [RequireComponent(typeof(XRSimpleInteractable))]
-public class CharacterTalk : MonoBehaviour
+public class CharacterTalk : MonoBehaviour, IDwellTarget
 {
     public VisitGuide guide;
     public VisitGuide.Line[] lines;
@@ -62,6 +62,8 @@ public class CharacterTalk : MonoBehaviour
     void OnActivate(ActivateEventArgs a) => Talk();
 
     /// Dit la replique suivante (elles tournent en boucle). Faux si quelqu'un parle deja.
+    public void Dwell() { if (!Talking) Talk(); }
+
     public bool Talk()
     {
         if (guide == null || lines == null || lines.Length == 0) return false;

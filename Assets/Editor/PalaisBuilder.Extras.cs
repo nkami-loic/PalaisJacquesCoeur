@@ -199,14 +199,15 @@ public static partial class PalaisBuilder
     {
         var go = new GameObject("Devise", typeof(TextMeshPro));
         go.transform.SetParent(life);
-        go.transform.position = new Vector3(0, 3.78f, 10.9f);
+        go.transform.position = new Vector3(0, 4.36f, 10.985f); // sur la face du linteau (11,0), dans l'arc de pierre, sous la banniere (4,85)
         var t = go.GetComponent<TextMeshPro>();
-        t.text = "A VAILLANS CUERS RIENS IMPOSSIBLE";
-        t.fontSize = 2.2f;
-        t.characterSpacing = 6;
+        t.text = "A VAILLANS CUERS\nRIENS IMPOSSIBLE";
+        t.fontSize = 1.7f;
+        t.characterSpacing = 4;
+        t.lineSpacing = -10;
         t.alignment = TextAlignmentOptions.Center;
         t.color = Palette.Gold;
-        t.rectTransform.sizeDelta = new Vector2(3.6f, 0.4f);
+        t.rectTransform.sizeDelta = new Vector2(2.0f, 0.56f);
         t.textWrappingMode = TextWrappingModes.NoWrap;
     }
 
@@ -218,7 +219,7 @@ public static partial class PalaisBuilder
         var data = JsonUtility.FromJson<Pois>("{\"l\":" + File.ReadAllText("Docs/pois.json") + "}").l.ToDictionary(p => p.id);
         var places = new (string id, Vector3 center, Vector3 size, Vector3 marker)[]
         {
-            ("p1_devise", new Vector3(0, 3.78f, 10.8f), new Vector3(3.6f, 0.5f, 0.3f), new Vector3(2.0f, 3.78f, 10.8f)),
+            ("p1_devise", new Vector3(0, 4.36f, 10.93f), new Vector3(2.0f, 0.6f, 0.12f), new Vector3(1.02f, 4.36f, 10.93f)),
             ("p2_cheminee", new Vector3(-4.85f, 2.9f, 19.6f), new Vector3(0.4f, 1.3f, 4.6f), new Vector3(-4.6f, 2.85f, 19.6f)),
             ("p3_tribune", new Vector3(0, 4.85f, 13.15f), new Vector3(6f, 1.1f, 0.4f), new Vector3(0, 5.55f, 13.25f)),
             ("p4_anges", new Vector3(9.6f, 5.9f, 22f), new Vector3(5.6f, 2.6f, 9.6f), new Vector3(9.6f, 5.1f, 24.6f)),

@@ -121,9 +121,27 @@ public static partial class PalaisBuilder
         else
             Box("Mur", new Vector3(0, height / 2, 0.3f), new Vector3(length, height, 0.6f), stone, 2f);
 
-        Box("Plinthe", new Vector3(0, 0.25f, -0.06f), new Vector3(door ? 0.01f : length, 0.5f, 0.12f), stoneDark, 2f, false);
+        if (door)
+        {
+            float side = (length - 2.8f) / 2f;
+            foreach (float s in new[] { -1f, 1f })
+                Box("Plinthe", new Vector3(s * (1.4f + side / 2), 0.25f, -0.06f), new Vector3(side, 0.5f, 0.12f), stoneDark, 2f, false);
+        }
+        else
+            Box("Plinthe", new Vector3(0, 0.25f, -0.06f), new Vector3(length, 0.5f, 0.12f), stoneDark, 2f, false);
         foreach (float y in new[] { 4.45f, height - 0.15f })
         {
+            if (door && y < 5f)
+            {
+                // Le cordon s'arrete de part et d'autre de l'arc de la porte (il ne le traverse pas).
+                float gap = 1.95f, piece = length / 2 - gap;
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    Box("Corniche", new Vector3(s * (gap + piece / 2), y, -0.1f), new Vector3(piece, 0.18f, 0.2f), stoneDark, 2f, false);
+                    Box("Filet", new Vector3(s * (gap + piece / 2), y - 0.16f, -0.05f), new Vector3(piece, 0.07f, 0.1f), stone, 1f, false);
+                }
+                continue;
+            }
             Box("Corniche", new Vector3(0, y, -0.1f), new Vector3(length, 0.18f, 0.2f), stoneDark, 2f, false);
             Box("Filet", new Vector3(0, y - 0.16f, -0.05f), new Vector3(length, 0.07f, 0.1f), stone, 1f, false);
         }
@@ -358,16 +376,21 @@ public static partial class PalaisBuilder
                 Angel(new Vector3(x + (x < cx ? 0.14f : -0.14f), spring - 0.5f, z), x < cx ? 90 : -90);
             }
         }
+        // Vitraux lateraux : l'arc brise (haut = appui + hauteur + 0,58 x 1,73) reste sous la naissance de la voute (4 m).
         foreach (float z in new[] { 18.6f, 23.5f })
-            StainedWindow(new Vector3(x1 - 0.02f, 2.5f, z), 90, 1.2f, 2.4f, stained);
-        StainedWindow(new Vector3(cx, 3.6f, z1 - 0.02f), 0, 2.4f, 3.4f, stained);
-        Box("Tympan", new Vector3(cx, 4.75f, z1 - 0.055f), new Vector3(1.3f, 0.95f, 0.01f), tympan, 0, false); // fleur de lys accostee de deux coeurs (attestee) // le vitrail au navire est dans la chambre des Galées, pas dans la chapelle
+            StainedWindow(new Vector3(x1 - 0.02f, 1.95f, z), 90, 1.0f, 1.9f, stained);
+        // Vitrail du chevet : l'arc culmine a 6,2 m, sous la cle de voute (7 m).
+        StainedWindow(new Vector3(cx, 3.0f, z1 - 0.02f), 0, 2.0f, 2.6f, stained);
+        Box("Tympan", new Vector3(cx, 4.95f, z1 - 0.055f), new Vector3(1.3f, 0.95f, 0.01f), tympan, 0, false); // fleur de lys accostee de deux coeurs (attestee) // le vitrail au navire est dans la chambre des Galées, pas dans la chapelle
 
         Box("Marche", new Vector3(cx, 0.1f, z1 - 1.4f), new Vector3(4, 0.2f, 2.6f), stone, 1f);
         Box("Autel", new Vector3(cx, 0.7f, z1 - 0.8f), new Vector3(2.2f, 1f, 0.8f), stone, 1f);
         Box("NappeAutel", new Vector3(cx, 1.22f, z1 - 0.8f), new Vector3(2.35f, 0.05f, 0.9f), linen, 1f, false);
-        Box("Croix", new Vector3(cx, 1.75f, z1 - 0.6f), new Vector3(0.08f, 0.9f, 0.08f), gold, 1f, false);
-        Box("Traverse", new Vector3(cx, 1.9f, z1 - 0.6f), new Vector3(0.5f, 0.08f, 0.08f), gold, 1f, false);
+        // Croix d'autel posee sur son socle a degres, lui-meme pose sur la nappe (dessus a 1,245 m).
+        Box("SocleCroix", new Vector3(cx, 1.275f, z1 - 0.6f), new Vector3(0.34f, 0.06f, 0.22f), gold, 1f, false);
+        Box("SocleCroix2", new Vector3(cx, 1.335f, z1 - 0.6f), new Vector3(0.22f, 0.06f, 0.15f), gold, 1f, false);
+        Box("Croix", new Vector3(cx, 1.81f, z1 - 0.6f), new Vector3(0.08f, 0.9f, 0.08f), gold, 1f, false);
+        Box("Traverse", new Vector3(cx, 1.98f, z1 - 0.6f), new Vector3(0.5f, 0.08f, 0.08f), gold, 1f, false);
         foreach (float dx in new[] { -0.9f, -0.6f, 0.6f, 0.9f })
         {
             Cylinder("Chandelier", new Vector3(cx + dx, 1.24f, z1 - 0.8f), 0.04f, 0.3f, 8, gold, false);

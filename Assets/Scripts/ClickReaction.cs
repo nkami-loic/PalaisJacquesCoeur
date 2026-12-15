@@ -7,7 +7,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 /// Petite interaction generique : viser (vibration legere) puis gachette ou pincement -> une reaction.
 /// Sert aux invites (trinquer) et a la corde de la cloche.
 [RequireComponent(typeof(XRSimpleInteractable))]
-public class ClickReaction : MonoBehaviour
+public class ClickReaction : MonoBehaviour, IDwellTarget
 {
     public UnityEvent onClick = new();
     [SerializeField] float cooldown = 1.5f;
@@ -38,6 +38,8 @@ public class ClickReaction : MonoBehaviour
 
     void OnSelect(SelectEnterEventArgs a) { if (Click() && a.interactorObject is XRBaseInputInteractor i) i.SendHapticImpulse(0.4f, 0.08f); }
     void OnActivate(ActivateEventArgs a) => Click();
+
+    public void Dwell() => Click();
 
     /// Declenche la reaction (public pour les tests).
     public bool Click()

@@ -5,7 +5,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 /// Tableau cliquable : viser + gachette ouvre ou ferme sa bulle d'informations.
 [RequireComponent(typeof(XRSimpleInteractable))]
-public class PaintingInfo : MonoBehaviour
+public class PaintingInfo : MonoBehaviour, IDwellTarget
 {
     public InfoBubble bubble;
     /// Petit point dore sous le tableau, qui pulse quand on le vise.
@@ -46,6 +46,9 @@ public class PaintingInfo : MonoBehaviour
     void OnHoverExit(HoverExitEventArgs a) => hovered = interactable.isHovered;
     void OnSelect(SelectEnterEventArgs a) => Click();
     void OnActivate(ActivateEventArgs a) => Click();
+
+    /// Viser longtemps ouvre la bulle (sans jamais la refermer).
+    public void Dwell() { if (bubble != null && !bubble.Visible && !VisitSettings.Paused) bubble.Show(); }
 
     /// Ouvre ou ferme la bulle (public pour les tests).
     public void Click()

@@ -103,6 +103,7 @@ public static partial class PalaisBuilder
         var relatives = KeyCharacters(life, guide, cam.transform);
         TableObjects(life, cam.transform);
         MoreInteractions(life);
+        DwellEverywhere(life);
 
         // Les voix restent seches (comprehension) ; la musique et les ambiances baissent quand on parle.
         var answers = Object.FindFirstObjectByType<VisitMenu>().answerVoice;

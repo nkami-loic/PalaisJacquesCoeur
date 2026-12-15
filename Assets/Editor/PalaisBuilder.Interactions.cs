@@ -372,6 +372,14 @@ public static partial class PalaisBuilder
     // ---------------------------------------------------------------- Petites interactions
 
     /// Trinquer avec les invites (on les vise, ils levent leur gobelet) et sonner la cloche de la chapelle.
+    /// Toute bulle ou element a viser s'active aussi en le visant 3 secondes, sans appuyer.
+    static void DwellEverywhere(Transform life)
+    {
+        foreach (var b in life.GetComponentsInChildren<MonoBehaviour>(true))
+            if (b is IDwellTarget && b.GetComponent<DwellTrigger>() == null)
+                b.gameObject.AddComponent<DwellTrigger>();
+    }
+
     static void MoreInteractions(Transform life)
     {
         foreach (var guest in Object.FindObjectsByType<GuestIdle>(FindObjectsSortMode.None))
@@ -403,23 +411,41 @@ public static partial class PalaisBuilder
         root.SetParent(life);
         root.position = new Vector3(7.25f, 0, 17.7f);
         var col = root.GetComponent<CapsuleCollider>();
-        col.center = new Vector3(0, 1.6f, 0);
+        col.center = new Vector3(0, 1.6f, 0.3f);
         col.height = 2.2f;
         col.radius = 0.12f;
         root.gameObject.AddComponent<XRSimpleInteractable>();
+        // Cloche suspendue a une potence de fer scellee dans le mur sud ; la corde pend du levier de la cloche.
+        zone = root;
+        var wallZ = 17f - root.position.z; // face interieure du mur sud, en local
+        Box("Platine", new Vector3(0, 3.55f, wallZ + 0.02f), new Vector3(0.22f, 0.5f, 0.04f), iron, 1f, false);
+        Box("Potence", new Vector3(0, 3.72f, wallZ / 2), new Vector3(0.06f, 0.06f, -wallZ), iron, 1f, false);
+        Rod("Jambe", new Vector3(0, 3.38f, wallZ + 0.03f), new Vector3(0, 3.7f, -0.25f), 0.02f);
+        var swing = new GameObject("Cloche").transform;
+        swing.SetParent(root, false);
+        swing.localPosition = new Vector3(0, 3.69f, 0);
+        zone = swing;
+        Spawn("Robe", Frustum(0.16f, 0.075f, 0.26f, 14), new Vector3(0, -0.3f, 0), gold, false);
+        Spawn("Pince", Frustum(0.165f, 0.165f, 0.03f, 14), new Vector3(0, -0.3f, 0), gold, false);
+        Sphere("Cerveau", new Vector3(0, -0.04f, 0), new Vector3(0.15f, 0.07f, 0.15f), gold);
+        Sphere("Battant", new Vector3(0, -0.29f, 0), Vector3.one * 0.05f, iron);
+        Box("Anse", new Vector3(0, 0, 0), new Vector3(0.05f, 0.06f, 0.05f), iron, 1f, false);
+        Box("Levier", new Vector3(0, -0.02f, 0.15f), new Vector3(0.03f, 0.03f, 0.3f), wood, 1f, false);
         var rope = new GameObject("Corde").transform;
         rope.SetParent(root, false);
+        rope.localPosition = new Vector3(0, 0, 0.3f); // sous le bout du levier
         zone = rope;
-        Cylinder("Chanvre", new Vector3(0, 0.9f, 0), 0.018f, 3.4f, 6, wood, false);
+        Cylinder("Chanvre", new Vector3(0, 0.9f, 0), 0.018f, 2.78f, 6, wood, false);
         Cylinder("Poignee", new Vector3(0, 0.85f, 0), 0.04f, 0.35f, 8, red, false);
         Sphere("Noeud", new Vector3(0, 0.85f, 0), Vector3.one * 0.07f, wood);
         zone = root;
-        var marker = Sphere("Lueur", new Vector3(0, 1.4f, 0.08f), Vector3.one * 0.05f, glassWarm);
+        var marker = Sphere("Lueur", new Vector3(0, 1.4f, 0.38f), Vector3.one * 0.05f, glassWarm);
         zone = previous;
         foreach (var r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         var bell = root.gameObject.AddComponent<BellRope>();
         bell.rope = rope;
-        bell.bell = Source("Cloche", new Vector3(9.6f, 6f, 22f), Clip("Ambiance/cloches"), 0.7f, 0.6f, 3, 30, root, false);
+        bell.swing = swing;
+        bell.bell = Source("SonCloche", swing.position + Vector3.down * 0.2f, Clip("Ambiance/cloches"), 0.8f, 0.8f, 2, 30, root, false);
         var click = root.gameObject.AddComponent<ClickReaction>();
         UnityEditor.Events.UnityEventTools.AddPersistentListener(click.onClick, bell.Pull);
 
@@ -447,8 +473,8 @@ public static partial class PalaisBuilder
         fire.SetParent(life);
         fire.position = hearth;
         var box = fire.GetComponent<BoxCollider>();
-        box.center = new Vector3(0, 0.3f, 0);
-        box.size = new Vector3(1.1f, 1.1f, 3.2f);
+        box.center = new Vector3(0.86f, 0.5f, 0);   // face avant a x = -4,48, devant BarriereAtre (-4,6)
+        box.size = new Vector3(0.12f, 1.2f, 3.2f);
         fire.gameObject.AddComponent<XRSimpleInteractable>();
         var stoke = fire.gameObject.AddComponent<FireStoke>();
         stoke.flames = Nearest(Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None), hearth);
@@ -456,7 +482,7 @@ public static partial class PalaisBuilder
         stoke.sound = Nearest(Object.FindObjectsByType<SoundGroup>(FindObjectsSortMode.None), hearth);
         stoke.sparks = Sparks(fire, stoke.flames);
         zone = fire;
-        Sphere("Lueur", new Vector3(0.75f, 0.35f, 0), Vector3.one * 0.05f, glassWarm);
+        Sphere("Lueur", new Vector3(1.0f, 0.45f, 0), Vector3.one * 0.05f, glassWarm);
         zone = previous;
         var poke = fire.gameObject.AddComponent<ClickReaction>();
         UnityEditor.Events.UnityEventTools.AddPersistentListener(poke.onClick, stoke.Stoke);

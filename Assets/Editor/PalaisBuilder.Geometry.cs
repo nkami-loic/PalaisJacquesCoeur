@@ -73,6 +73,20 @@ public static partial class PalaisBuilder
     static GameObject Cone(string name, Vector3 basePos, float r, float h, int seg, Material m)
         => Spawn(name, Frustum(r, 0, h, seg), basePos, m, false);
 
+    /// Meme forme, faces retournees vers l'interieur : pour une piece creuse vue de l'interieur (cloche).
+    static Mesh Inside(Mesh m)
+    {
+        var c = Object.Instantiate(m);
+        c.name = m.name + "_Dedans";
+        var t = c.triangles;
+        for (int i = 0; i < t.Length; i += 3) (t[i + 1], t[i + 2]) = (t[i + 2], t[i + 1]);
+        c.triangles = t;
+        var n = c.normals;
+        for (int i = 0; i < n.Length; i++) n[i] = -n[i];
+        c.normals = n;
+        return c;
+    }
+
     static Mesh Frustum(float r0, float r1, float h, int seg)
     {
         var v = new List<Vector3>(); var u = new List<Vector2>(); var t = new List<int>();

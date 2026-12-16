@@ -89,7 +89,8 @@ public static partial class PalaisBuilder
         // Flambeaux
         foreach (float x in new[] { -2.4f, 2.4f }) Torch(new Vector3(x, 2.5f, 10.75f), Vector3.back);
         foreach (float x in new[] { -2.4f, 2.4f }) Torch(new Vector3(x, 2.5f, -10.75f), Vector3.forward);
-        foreach (float z in new[] { -6f, 1f }) { Torch(new Vector3(8.75f, 2.5f, z), Vector3.left); Torch(new Vector3(-8.75f, 2.5f, z), Vector3.right); }
+        // Sur la travee du milieu, qui n'a pas de fenetre au rez-de-chaussee (a z = -6, le flambeau tombait dans une fenetre).
+        foreach (float z in new[] { -1.85f, 1.85f }) { Torch(new Vector3(8.75f, 2.5f, z), Vector3.left); Torch(new Vector3(-8.75f, 2.5f, z), Vector3.right); }
 
         // Bannieres aux armes (coeurs et coquilles)
         // Une seule banniere, au-dessus de la porte, entre les deux fenetres de l'etage : pendue a une tringle scellee au mur.
@@ -237,6 +238,8 @@ public static partial class PalaisBuilder
         Box("MurEstB", new Vector3(w + 0.3f, h / 2, (21.6f + z1) / 2), new Vector3(0.6f, h, z1 - 21.6f), plaster, 2.5f);
         Box("Imposte", new Vector3(w + 0.3f, (h + 3.2f) / 2, 20.6f), new Vector3(0.6f, h - 3.2f, 2f), plaster, 2.5f);
         PointedArch(new Vector3(w - 0.02f, 0, 20.6f), 1.05f, 2.3f, 90, stone);
+        // Seuil de pierre dans l'epaisseur du mur : sans lui, un trou entre le dallage et le sol de la chapelle.
+        Box("Seuil", new Vector3(w + 0.3f, -0.23f, 20.6f), new Vector3(0.66f, 0.5f, 2.1f), stone, 1f);
 
         Box("Plafond", new Vector3(0, h + 0.15f, mid), new Vector3(12.6f, 0.3f, len), wood, 1.5f, false);
         for (float z = z0 + 0.8f; z < z1; z += 1.6f)

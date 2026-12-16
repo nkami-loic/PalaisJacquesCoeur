@@ -217,6 +217,33 @@ public static partial class PalaisBuilder
         body.SetParent(fig, false);
         body.rotation = facing;
         zone = body;
+        // Jean Coeur prend le modele 3D des convives, vetu en archeveque ; Macee garde sa silhouette
+        // tant qu'il n'y a pas de modele de femme dans le projet.
+        var model = archbishop ? AssetDatabase.LoadAssetAtPath<GameObject>(GuestModelPath) : null;
+        var headPivot = model != null ? StandingArchbishop(body, model) : PrimitivePerson(body, archbishop);
+        zone = fig;
+        var marker = Sphere("Lueur", new Vector3(0, archbishop ? 2.15f : 2.1f, 0), Vector3.one * 0.07f, glassWarm);
+        zone = previous;
+        foreach (var r in fig.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        var voice = Source("Voix", headPivot.position, null, 1f, 0.9f, 1.2f, 14, headPivot, false);
+        voice.playOnAwake = false;
+        voice.bypassReverbZones = true;
+        voice.priority = 16;
+        voice.GetComponent<SoundGroup>().kind = SoundGroup.Kind.Voice;
+
+        var talk = fig.gameObject.AddComponent<CharacterTalk>();
+        talk.voice = voice;
+        talk.head = headPivot;
+        talk.body = body;
+        talk.marker = marker.transform;
+        return talk;
+    }
+
+    /// Silhouette simple (cones et spheres), quand aucun modele 3D ne convient.
+    static Transform PrimitivePerson(Transform body, bool archbishop)
+    {
+        Transform headPivot;
         if (archbishop)
         {
             Cone("Aube", Vector3.zero, 0.3f, 1.42f, 12, linen);
@@ -240,7 +267,7 @@ public static partial class PalaisBuilder
             Cylinder("Manche", new Vector3(s * 0.22f, 0.72f, 0.04f), 0.06f, 0.58f, 8, red, false);
             Sphere("Main", new Vector3(s * 0.22f, 0.72f, 0.06f), Vector3.one * 0.08f, linen);
         }
-        var headPivot = new GameObject("Tete").transform;
+        headPivot = new GameObject("Tete").transform;
         headPivot.SetParent(body, false);
         headPivot.localPosition = new Vector3(0, 1.42f, 0);
         zone = headPivot;
@@ -261,23 +288,60 @@ public static partial class PalaisBuilder
             var veil = Cone("Voile", new Vector3(0, -0.05f, -0.12f), 0.16f, 0.5f, 8, linen);
             veil.transform.localRotation = Quaternion.Euler(-160, 0, 0);
         }
-        zone = fig;
-        var marker = Sphere("Lueur", new Vector3(0, archbishop ? 2.15f : 2.1f, 0), Vector3.one * 0.07f, glassWarm);
+        return headPivot;
+    }
+
+    /// Jean Coeur, archeveque de Bourges : le modele des convives debout, chape rouge, mitre et crosse.
+    static Transform StandingArchbishop(Transform body, GameObject model)
+    {
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(model, body);
+        PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        go.name = "Archeveque";
+        var fig = go.transform;
+        fig.localPosition = Vector3.zero;
+        fig.localRotation = Quaternion.identity;
+        var an = go.GetComponent<Animator>();
+        Transform B(HumanBodyBones b) => an.GetBoneTransform(b);
+        // Taille d'un homme debout (1,75 m), mesuree de la plante des pieds au sommet de la tete.
+        var top = B(HumanBodyBones.Head).position.y + 0.12f;
+        fig.localScale *= 1.75f / Mathf.Max(0.5f, top - fig.position.y);
+        var fwd = fig.forward; var right = fig.right;
+
+        // Bras le long du corps, mains jointes devant ; la droite tient la crosse un peu de cote.
+        Aim(B(HumanBodyBones.LeftUpperArm), B(HumanBodyBones.LeftLowerArm), (-Vector3.up + fwd * 0.15f - right * 0.08f).normalized);
+        Aim(B(HumanBodyBones.LeftLowerArm), B(HumanBodyBones.LeftHand), (fwd * 0.8f - Vector3.up * 0.2f + right * 0.45f).normalized);
+        Aim(B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightLowerArm), (-Vector3.up + fwd * 0.2f + right * 0.12f).normalized);
+        Aim(B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), (fwd * 0.9f + Vector3.up * 0.1f).normalized);
+
+        Recolor(go, GuestCloth[0]);
+        var previous = zone;
+        zone = body;
+        // Chape rouge qui tombe jusqu'au sol, orfroi dore au milieu.
+        float hipY = B(HumanBodyBones.Hips).position.y - body.position.y;
+        Spawn("Chape", Frustum(0.36f, 0.2f, hipY + 0.1f, 16), Vector3.zero, red, false);
+        Spawn("ChapeDedans", Inside(Frustum(0.36f, 0.2f, hipY + 0.1f, 16)), Vector3.zero, red, false);
+        Box("Orfroi", new Vector3(0, (hipY + 0.1f) / 2, 0.29f), new Vector3(0.1f, hipY, 0.02f), gold, 1f, false).transform.localRotation = Quaternion.Euler(-9, 0, 0);
+        // Crosse dans la main droite.
+        var grip = B(HumanBodyBones.RightMiddleProximal) ?? B(HumanBodyBones.RightHand);
+        var hand = grip.position;
+        var foot = body.InverseTransformPoint(new Vector3(hand.x, body.position.y, hand.z));
+        Cylinder("Crosse", foot, 0.018f, 1.95f, 8, gold, false);
+        Sphere("Volute", foot + Vector3.up * 2.0f, new Vector3(0.14f, 0.16f, 0.05f), gold);
+        // Mitre sur la tete, qui suit ses mouvements.
+        var head = B(HumanBodyBones.Head);
+        var mitreRoot = new GameObject("Mitre").transform;
+        mitreRoot.SetParent(head, false);
+        mitreRoot.SetPositionAndRotation(head.position + Vector3.up * 0.14f, body.rotation);
+        mitreRoot.localScale = new Vector3(1 / head.lossyScale.x, 1 / head.lossyScale.y, 1 / head.lossyScale.z);
+        zone = mitreRoot;
+        var mitre = Cone("Mitre", Vector3.zero, 0.12f, 0.3f, 4, linen);
+        mitre.transform.localScale = new Vector3(1f, 1f, 0.55f);
+        Box("Bande", new Vector3(0, 0.08f, 0.07f), new Vector3(0.04f, 0.18f, 0.01f), gold, 1f, false);
         zone = previous;
-        foreach (var r in fig.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        var voice = Source("Voix", headPivot.position, null, 1f, 0.9f, 1.2f, 14, headPivot, false);
-        voice.playOnAwake = false;
-        voice.bypassReverbZones = true;
-        voice.priority = 16;
-        voice.GetComponent<SoundGroup>().kind = SoundGroup.Kind.Voice;
-
-        var talk = fig.gameObject.AddComponent<CharacterTalk>();
-        talk.voice = voice;
-        talk.head = headPivot;
-        talk.body = body;
-        talk.marker = marker.transform;
-        return talk;
+        Object.DestroyImmediate(an);
+        foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>()) { r.updateWhenOffscreen = false; r.quality = SkinQuality.Bone2; }
+        return head;
     }
 
     // ---------------------------------------------------------------- Objets de table
@@ -434,7 +498,9 @@ public static partial class PalaisBuilder
         swing.SetParent(root, false);
         swing.localPosition = new Vector3(0, 3.69f, 0);
         zone = swing;
-        Spawn("Robe", Frustum(0.16f, 0.075f, 0.26f, 14), new Vector3(0, -0.3f, 0), gold, false);
+        var robe = Frustum(0.16f, 0.075f, 0.26f, 14);
+        Spawn("Robe", robe, new Vector3(0, -0.3f, 0), gold, false);
+        Spawn("RobeDedans", Inside(robe), new Vector3(0, -0.3f, 0), gold, false);
         Spawn("Pince", Frustum(0.165f, 0.165f, 0.03f, 14), new Vector3(0, -0.3f, 0), gold, false);
         Sphere("Cerveau", new Vector3(0, -0.04f, 0), new Vector3(0.15f, 0.07f, 0.15f), gold);
         Sphere("Battant", new Vector3(0, -0.29f, 0), Vector3.one * 0.05f, iron);

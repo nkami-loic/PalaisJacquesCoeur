@@ -127,10 +127,11 @@ public static partial class PalaisBuilder
             Aim(B(low), B(foot), (-Vector3.up + fwd * 0.08f).normalized);
         }
         // Bras gauche le long du corps, avant-bras pose vers la table ; bras droit plie, la main tient le gobelet.
-        Aim(B(HumanBodyBones.LeftUpperArm), B(HumanBodyBones.LeftLowerArm), (-Vector3.up + fwd * 0.25f - right * 0.12f).normalized);
-        Aim(B(HumanBodyBones.LeftLowerArm), B(HumanBodyBones.LeftHand), (fwd - Vector3.up * 0.25f + right * 0.15f).normalized);
-        Aim(B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightLowerArm), (-Vector3.up + fwd * 0.2f + right * 0.12f).normalized);
-        Aim(B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), (fwd + Vector3.up * 0.15f).normalized);
+        // L'avant-bras gauche repose sur la nappe ; le droit se leve, gobelet au-dessus de la table.
+        Aim(B(HumanBodyBones.LeftUpperArm), B(HumanBodyBones.LeftLowerArm), (-Vector3.up + fwd * 0.55f - right * 0.1f).normalized);
+        Aim(B(HumanBodyBones.LeftLowerArm), B(HumanBodyBones.LeftHand), (fwd + Vector3.up * 0.12f + right * 0.25f).normalized);
+        Aim(B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightLowerArm), (-Vector3.up + fwd * 0.45f + right * 0.1f).normalized);
+        Aim(B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), (fwd * 0.65f + Vector3.up * 0.75f).normalized);
 
         // Les hanches sur le banc (dessus a 0,5 m), legerement en arriere du bord.
         var hips = B(HumanBodyBones.Hips);
@@ -142,7 +143,16 @@ public static partial class PalaisBuilder
         var previous = zone;
         zone = hand;
         var cup = Cylinder("Gobelet", Vector3.zero, 0.035f, 0.12f, 8, gold, false);
-        cup.transform.position = hand.position + fwd * 0.04f - Vector3.up * 0.04f;
+        // Le gobelet est contre la paume, pas au centre de la main (les doigts le traversaient).
+        var mid = B(HumanBodyBones.RightMiddleProximal);
+        var ix = B(HumanBodyBones.RightIndexProximal);
+        var lit = B(HumanBodyBones.RightLittleProximal);
+        var th = B(HumanBodyBones.RightThumbIntermediate);
+        var palm = mid != null ? (hand.position + mid.position) / 2 : hand.position;
+        var n = (mid != null && ix != null && lit != null)
+            ? Vector3.Cross(ix.position - lit.position, mid.position - hand.position).normalized : -right;
+        if (th != null && Vector3.Dot(n, th.position - hand.position) < 0) n = -n;
+        cup.transform.position = palm + n * 0.05f - Vector3.up * 0.05f;
         cup.transform.rotation = Quaternion.identity;
         cup.transform.localScale = Vector3.one / 0.92f;
         zone = previous;

@@ -62,7 +62,19 @@ public static partial class PalaisBuilder
         // Corps un peu plus large : on ne frole plus les murs au point de voir a travers.
         var body = rig.GetComponent<CharacterController>();
         body.radius = 0.2f;
+        // Marche de 30 cm : on franchit la marche de l'autel, pas les bancs ni la margelle du puits.
+        body.stepOffset = 0.3f;
         PrefabUtility.RecordPrefabInstancePropertyModifications(body);
+        // Le rig "mains" de l'exemple XRI desactive la gravite : sans elle, on reste en l'air
+        // apres etre monte sur un objet. On la remet.
+        var gravity = rig.GetComponentInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity.GravityProvider>(true);
+        if (gravity != null)
+        {
+            var g = new SerializedObject(gravity);
+            g.FindProperty("m_UseGravity").boolValue = true;
+            g.ApplyModifiedProperties();
+            PrefabUtility.RecordPrefabInstancePropertyModifications(gravity);
+        }
     }
 
     static void Barrier(string name, Vector3 center, Vector3 size)

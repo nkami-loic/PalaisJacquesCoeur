@@ -98,7 +98,7 @@ public static partial class PalaisBuilder
         if (rig.GetComponent<SeatedMode>() == null) rig.gameObject.AddComponent<SeatedMode>();
         Avatar(life, guide, cam.transform);
         Menu(life, cam.transform);
-        PointsOfInterest(life, guide);
+        PointsOfInterest(life, guide, cam.transform);
         PaintingsOnWalls(life, cam.transform);
         var relatives = KeyCharacters(life, guide, cam.transform);
         TableObjects(life, cam.transform);
@@ -280,28 +280,94 @@ public static partial class PalaisBuilder
         var root = new GameObject("Musiciens").transform;
         root.SetParent(life);
         var previous = zone;
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>(GuestModelPath);
+        int n = 0;
         foreach (var (pos, robe) in musicians)
         {
             var fig = new GameObject("Musicien").transform;
             fig.SetParent(root);
             fig.position = pos;
+            fig.rotation = Quaternion.LookRotation(Vector3.forward); // tournes vers la salle
             zone = fig;
-            Cone("Robe", Vector3.zero, 0.34f, 1.35f, 10, robe);
-            Sphere("Tete", Vector3.up * 1.32f, Vector3.one * 0.26f, linen);
-            Sphere("Coiffe", Vector3.up * 1.43f, new Vector3(0.3f, 0.14f, 0.3f), robe);
-            var lutePivot = new GameObject("Luth").transform;
-            lutePivot.SetParent(fig, false);
-            lutePivot.localPosition = new Vector3(0.1f, 0.85f, 0.26f);
-            zone = lutePivot;
-            Sphere("Caisse", Vector3.zero, new Vector3(0.24f, 0.32f, 0.12f), gold);
-            Box("Manche", new Vector3(-0.08f, 0.24f, 0), new Vector3(0.04f, 0.3f, 0.03f), wood, 1f, false, 0).transform.localRotation = Quaternion.Euler(0, 0, 25);
+            Transform strummer;
+            if (model != null) strummer = MusicianModel(fig, model, n++);
+            else
+            {
+                Cone("Robe", Vector3.zero, 0.34f, 1.35f, 10, robe);
+                Sphere("Tete", Vector3.up * 1.32f, Vector3.one * 0.26f, linen);
+                Sphere("Coiffe", Vector3.up * 1.43f, new Vector3(0.3f, 0.14f, 0.3f), robe);
+                var lutePivot = new GameObject("Luth").transform;
+                lutePivot.SetParent(fig, false);
+                lutePivot.localPosition = new Vector3(0.1f, 0.85f, 0.26f);
+                zone = lutePivot;
+                Sphere("Caisse", Vector3.zero, new Vector3(0.24f, 0.32f, 0.12f), gold);
+                Box("Manche", new Vector3(-0.08f, 0.24f, 0), new Vector3(0.04f, 0.3f, 0.03f), wood, 1f, false, 0).transform.localRotation = Quaternion.Euler(0, 0, 25);
+                strummer = lutePivot;
+            }
             zone = fig;
             var sway = new SerializedObject(fig.gameObject.AddComponent<Sway>());
-            sway.FindProperty("strummer").objectReferenceValue = lutePivot;
+            sway.FindProperty("strummer").objectReferenceValue = strummer;
             sway.FindProperty("speed").floatValue = 84f / 60f * Mathf.PI;
             sway.ApplyModifiedPropertiesWithoutUndo();
         }
         zone = previous;
+    }
+
+    /// Musicien de la tribune : le modele des convives, debout, un luth contre lui. La main droite
+    /// gratte les cordes (Sway la fait battre), la gauche tient le manche.
+    static Transform MusicianModel(Transform fig, GameObject model, int index)
+    {
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(model, fig);
+        PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        go.name = "Corps";
+        var t = go.transform;
+        t.localPosition = Vector3.zero;
+        t.localRotation = Quaternion.identity;
+        var an = go.GetComponent<Animator>();
+        Transform B(HumanBodyBones b) => an.GetBoneTransform(b);
+        // Assis sur un tabouret : debout, la tete touchait les poutres du plafond.
+        t.localScale = Vector3.one * 0.9f;
+        var fwd = t.forward; var right = t.right;
+        foreach (var (up, low, foot) in new[] { (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot),
+                                               (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot) })
+        {
+            Aim(B(up), B(low), (fwd - Vector3.up * 0.1f).normalized);
+            Aim(B(low), B(foot), (-Vector3.up + fwd * 0.12f).normalized);
+        }
+        var previous = zone;
+        zone = fig;
+        Cylinder("Tabouret", new Vector3(0, 0, -0.05f), 0.2f, 0.42f, 10, wood, false);
+        zone = previous;
+        t.position += fig.position + Vector3.up * 0.52f - fig.forward * 0.05f - B(HumanBodyBones.Hips).position;
+
+        // Bras d'abord (la main gauche vers le manche, la droite sur la caisse), puis le luth pose entre les mains.
+        Aim(B(HumanBodyBones.LeftUpperArm), B(HumanBodyBones.LeftLowerArm), (-Vector3.up + fwd * 0.45f - right * 0.3f).normalized);
+        Aim(B(HumanBodyBones.LeftLowerArm), B(HumanBodyBones.LeftHand), (fwd * 0.5f + Vector3.up * 0.55f + right * 0.55f).normalized);
+        Aim(B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightLowerArm), (-Vector3.up + fwd * 0.35f + right * 0.15f).normalized);
+        Aim(B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), (fwd * 0.7f - right * 0.6f + Vector3.up * 0.1f).normalized);
+
+        var leftHand = B(HumanBodyBones.LeftHand).position;
+        var rightHand = B(HumanBodyBones.RightHand).position;
+        var lute = new GameObject("Luth").transform;
+        lute.SetParent(fig, false);
+        // Caisse sous la main droite, contre le ventre ; manche tendu vers la main gauche.
+        var body = rightHand + fwd * 0.02f - Vector3.up * 0.03f;
+        var along = (leftHand - body).normalized;
+        lute.SetPositionAndRotation(body, Quaternion.LookRotation(fwd, along));
+        float reach = Vector3.Distance(leftHand, body);
+        zone = lute;
+        Sphere("Caisse", Vector3.zero, new Vector3(0.28f, 0.34f, 0.12f), gold);
+        Sphere("Rose", new Vector3(0, 0.03f, 0.06f), new Vector3(0.07f, 0.07f, 0.01f), wood);
+        Box("Manche", new Vector3(0, reach / 2 + 0.06f, 0.02f), new Vector3(0.05f, reach, 0.035f), wood, 1f, false, 0);
+        Box("Cheviller", new Vector3(0, reach + 0.12f, -0.01f), new Vector3(0.06f, 0.1f, 0.03f), wood, 1f, false, 0).transform.localRotation = Quaternion.Euler(-35, 0, 0);
+        zone = previous;
+
+        Recolor(go, GuestCloth[(index * 3 + 1) % GuestCloth.Length]);
+        var strumHand = B(HumanBodyBones.RightHand);
+        Object.DestroyImmediate(an);
+        foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>()) { r.updateWhenOffscreen = false; r.quality = SkinQuality.Bone2; }
+        foreach (var r in fig.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return strumHand;
     }
 
     static void Grabbables(Transform life)

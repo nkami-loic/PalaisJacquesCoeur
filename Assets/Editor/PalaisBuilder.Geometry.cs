@@ -87,6 +87,28 @@ public static partial class PalaisBuilder
         return c;
     }
 
+    /// Cylindre ferme aux deux bouts (buches) : le cylindre ordinaire n'a pas de fond.
+    static Mesh Log(float r, float h, int seg)
+    {
+        var src = Frustum(r, r, h, seg);
+        var v = new List<Vector3>(src.vertices); var u = new List<Vector2>(src.uv);
+        var n = new List<Vector3>(src.normals); var t = new List<int>(src.triangles);
+        int c = v.Count;
+        v.Add(Vector3.zero); u.Add(new Vector2(0.5f, 0.5f)); n.Add(Vector3.down);
+        for (int i = 0; i <= seg; i++)
+        {
+            float a = i * Mathf.PI * 2 / seg;
+            v.Add(new Vector3(Mathf.Sin(a) * r, 0, Mathf.Cos(a) * r));
+            u.Add(new Vector2(0.5f + Mathf.Sin(a) * 0.5f, 0.5f + Mathf.Cos(a) * 0.5f));
+            n.Add(Vector3.down);
+        }
+        for (int i = 0; i < seg; i++) t.AddRange(new[] { c, c + 2 + i, c + 1 + i });
+        var m = new Mesh { name = "Buche" };
+        m.SetVertices(v); m.SetUVs(0, u); m.SetNormals(n); m.SetTriangles(t, 0);
+        m.RecalculateBounds(); m.RecalculateTangents();
+        return m;
+    }
+
     static Mesh Frustum(float r0, float r1, float h, int seg)
     {
         var v = new List<Vector3>(); var u = new List<Vector2>(); var t = new List<int>();

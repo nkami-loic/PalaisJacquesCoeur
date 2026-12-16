@@ -15,6 +15,8 @@ public class CharacterTalk : MonoBehaviour, IDwellTarget
     public Transform body;
     public Transform marker;
     public Transform visitor;
+    /// Panneau a lire (meme cadre que les tableaux) : nom, qualite et texte de la replique en cours.
+    public InfoBubble bubble;
 
     XRSimpleInteractable interactable;
     int next;
@@ -67,8 +69,15 @@ public class CharacterTalk : MonoBehaviour, IDwellTarget
     public bool Talk()
     {
         if (guide == null || lines == null || lines.Length == 0) return false;
-        if (!guide.SayExtra(lines[next % lines.Length], voice)) return false;
+        var line = lines[next % lines.Length];
+        if (!guide.SayExtra(line, voice)) return false;
         next++;
+        if (bubble != null)
+        {
+            bubble.bodyFr = line.text;
+            bubble.bodyEn = line.textEn;
+            bubble.Show();
+        }
         return true;
     }
 

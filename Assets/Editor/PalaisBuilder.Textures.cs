@@ -42,6 +42,61 @@ public static partial class PalaisBuilder
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
+    /// Vraie lune : disque gris clair aux mers sombres et petits crateres, bord assombri, et un halo bleute
+    /// autour. Elle est posee loin, dans l'axe de la lumiere de lune, et tournee vers la cour.
+    static void Moon(Vector3 toMoon)
+    {
+        toMoon.Normalize();
+        var disc = Save("lune", Paint((u, v) =>
+        {
+            float dx = u - 0.5f, dy = v - 0.5f, r = Mathf.Sqrt(dx * dx + dy * dy) * 2f;
+            float alpha = Mathf.Clamp01((1f - r) * 60f);
+            float seas = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.68f, Mathf.PerlinNoise(u * 3.2f + 11f, v * 3.2f + 4f)));
+            float craters = Mathf.PerlinNoise(u * 26f + 3f, v * 26f + 9f) * 0.7f + Mathf.PerlinNoise(u * 60f, v * 60f) * 0.3f;
+            float val = 0.95f - seas * 0.3f - Mathf.Max(0, craters - 0.55f) * 0.35f;
+            val *= Mathf.Lerp(1f, 0.8f, r * r * r);
+            return new Color(val * 0.97f, val * 0.98f, val, alpha);
+        }), false, true);
+        var glow = Save("lune_halo", Paint((u, v) =>
+        {
+            float dx = u - 0.5f, dy = v - 0.5f, r = Mathf.Sqrt(dx * dx + dy * dy) * 2f;
+            float a = Mathf.Clamp01(1f - r);
+            return new Color(0.75f, 0.82f, 1f, a * a * a * 0.45f);
+        }), false, true);
+
+        Material Transparent(string name, Texture2D tex)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name };
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1);
+            m.SetFloat("_Blend", 0);
+            m.SetFloat("_ZWrite", 0);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 50;
+            AssetDatabase.CreateAsset(m, $"{Root}/Materials/{name}.mat");
+            return m;
+        }
+        var quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+        var root = new GameObject("Lune").transform;
+        root.SetPositionAndRotation(toMoon * 85f + Vector3.up * 1.7f, Quaternion.LookRotation(toMoon));
+        foreach (var (name, mat, size, depth) in new[] { ("Halo", Transparent("LuneHalo", glow), 26f, 0.5f), ("Disque", Transparent("LuneDisque", disc), 7.5f, 0f) })
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = Vector3.forward * depth;
+            go.transform.localScale = Vector3.one * size;
+            go.GetComponent<MeshFilter>().sharedMesh = quad;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+    }
+
     static Color[] Paint(Func<float, float, Color> f)
     {
         var px = new Color[N * N];

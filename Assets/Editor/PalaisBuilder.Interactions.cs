@@ -197,6 +197,13 @@ public static partial class PalaisBuilder
             talker.guide = guide;
             talker.visitor = head;
             talker.lines = LinesOf(who);
+            // Panneau a cote de lui, a hauteur des yeux, pour lire ce qu'il dit.
+            var spot = talker.transform.position + talker.body.rotation * new Vector3(-0.95f, 1.55f, 0.35f);
+            var bubble = Bubble("Bulle_" + talker.name, root, spot, 640, 400, head);
+            bubble.titleFr = bubble.titleEn = who;
+            bubble.creditFr = "Archevêque de Bourges, fils de Jacques Cœur";
+            bubble.creditEn = "Archbishop of Bourges, son of Jacques Cœur";
+            talker.bubble = bubble;
             voices.Add(talker.voice);
         }
         return voices.ToArray();
@@ -533,8 +540,8 @@ public static partial class PalaisBuilder
             foreach (var player in cheer.players)
             {
                 var c = player.gameObject.AddComponent<CapsuleCollider>();
-                c.center = new Vector3(0, 0.75f, 0);
-                c.height = 1.6f;
+                c.center = new Vector3(0, 0.85f, 0);
+                c.height = 1.7f;
                 c.radius = 0.3f;
                 player.gameObject.AddComponent<XRSimpleInteractable>();
                 var applause = player.gameObject.AddComponent<ClickReaction>();

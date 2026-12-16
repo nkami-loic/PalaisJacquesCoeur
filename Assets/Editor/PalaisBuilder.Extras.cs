@@ -258,17 +258,22 @@ public static partial class PalaisBuilder
     }
 
     /// Details a viser : un point dore pulse, la gachette fait parler Jacques Coeur (textes sources, Docs/pois.json).
-    static void PointsOfInterest(Transform life, VisitGuide guide)
+    static void PointsOfInterest(Transform life, VisitGuide guide, Transform head)
     {
         var root = new GameObject("PointsInteret").transform;
         root.SetParent(life);
         var data = JsonUtility.FromJson<Pois>("{\"l\":" + File.ReadAllText("Docs/pois.json") + "}").l.ToDictionary(p => p.id);
-        var places = new (string id, Vector3 center, Vector3 size, Vector3 marker)[]
+        // Le panneau a lire s'ouvre a hauteur des yeux, a cote de ce dont parle Jacques Coeur.
+        var places = new (string id, Vector3 center, Vector3 size, Vector3 marker, Vector3 panel, string fr, string en)[]
         {
-            ("p1_devise", new Vector3(0, 4.36f, 10.93f), new Vector3(2.0f, 0.6f, 0.12f), new Vector3(1.02f, 4.36f, 10.93f)),
-            ("p2_cheminee", new Vector3(-4.85f, 2.9f, 19.6f), new Vector3(0.4f, 1.3f, 4.6f), new Vector3(-4.6f, 2.85f, 19.6f)),
-            ("p3_tribune", new Vector3(0, 4.85f, 13.15f), new Vector3(6f, 1.1f, 0.4f), new Vector3(0, 5.55f, 13.25f)),
-            ("p4_anges", new Vector3(9.6f, 5.9f, 22f), new Vector3(5.6f, 2.6f, 9.6f), new Vector3(9.6f, 5.1f, 24.6f)),
+            ("p1_devise", new Vector3(0, 4.36f, 10.93f), new Vector3(2.0f, 0.6f, 0.12f), new Vector3(1.02f, 4.36f, 10.93f),
+                new Vector3(2.3f, 1.9f, 9.6f), "La devise", "The motto"),
+            ("p2_cheminee", new Vector3(-4.85f, 2.9f, 19.6f), new Vector3(0.4f, 1.3f, 4.6f), new Vector3(-4.6f, 2.85f, 19.6f),
+                new Vector3(-4.3f, 1.6f, 22.4f), "La cheminée", "The fireplace"),
+            ("p3_tribune", new Vector3(0, 4.85f, 13.15f), new Vector3(6f, 1.1f, 0.4f), new Vector3(0, 5.55f, 13.25f),
+                new Vector3(2.4f, 2.1f, 14.6f), "La tribune des musiciens", "The minstrels' gallery"),
+            ("p4_anges", new Vector3(9.6f, 5.9f, 22f), new Vector3(5.6f, 2.6f, 9.6f), new Vector3(9.6f, 5.1f, 24.6f),
+                new Vector3(9.6f, 1.7f, 23.2f), "Les anges de la voûte", "The vault angels"),
         };
         var previous = zone;
         foreach (var p in places)
@@ -292,6 +297,11 @@ public static partial class PalaisBuilder
                 text = string.IsNullOrEmpty(d.note) ? d.text : d.text + " " + d.note,
                 textEn = string.IsNullOrEmpty(d.note_en) ? d.text_en : d.text_en + " " + d.note_en,
             };
+            var bubble = Bubble("Bulle_" + p.id, root, p.panel, 640, 400, head);
+            bubble.titleFr = p.fr; bubble.titleEn = p.en;
+            bubble.creditFr = "Jacques Cœur raconte"; bubble.creditEn = "Jacques Cœur tells";
+            bubble.bodyFr = poi.line.text; bubble.bodyEn = poi.line.textEn;
+            poi.bubble = bubble;
         }
         zone = previous;
     }

@@ -11,6 +11,8 @@ public class PointOfInterest : MonoBehaviour, IDwellTarget
     public VisitGuide guide;
     public VisitGuide.Line line;
     public Transform marker;
+    /// Panneau a lire (meme cadre que les tableaux) qui reprend ce que dit Jacques Coeur.
+    public InfoBubble bubble;
 
     XRSimpleInteractable interactable;
     Vector3 markerScale;
@@ -55,6 +57,7 @@ public class PointOfInterest : MonoBehaviour, IDwellTarget
     {
         if (guide == null || !guide.SayExtra(line)) return false;
         told = true;
+        if (bubble != null) bubble.Show();
         return true;
     }
 

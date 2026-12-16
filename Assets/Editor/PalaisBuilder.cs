@@ -75,8 +75,7 @@ public static partial class PalaisBuilder
         PointedArch(new Vector3(0, 0, 10.9f), 1.5f, 3.1f, 0, stoneDark);
         PointedArch(new Vector3(0, 0, 10.75f), 1.85f, 3.3f, 0, gold, 0.09f);
 
-        StairTower(new Vector3(-7.4f, 0, 8.6f), 1.9f, 13.5f);
-        StairTower(new Vector3(8.0f, 0, 9.4f), 1.2f, 11f);
+        foreach (var (x, z, r, h) in stairTowers) StairTower(new Vector3(x, 0, z), r, h);
         BigTower(new Vector3(-14.5f, 0, -3), 3.6f, 18f);
 
         // Puits au centre-gauche
@@ -94,12 +93,14 @@ public static partial class PalaisBuilder
 
         // Bannieres aux armes (coeurs et coquilles)
         // Une seule banniere, au-dessus de la porte, entre les deux fenetres de l'etage : pendue a une tringle scellee au mur.
-        Box("Banniere", new Vector3(0, 5.95f, 10.955f), new Vector3(1.2f, 2.2f, 0.03f), banner, 0, false);
-        Box("Tringle", new Vector3(0, 7.1f, 10.9f), new Vector3(1.5f, 0.05f, 0.05f), iron, 1f, false);
+        // Son bas (6,2 m) reste au-dessus de la pointe de l'arc dore de la porte (5,2 m) : elle ne tombe plus dans l'arc.
+        const float bannerTop = 8.3f, bannerH = 2.1f;
+        Box("Banniere", new Vector3(0, bannerTop - bannerH / 2, 10.955f), new Vector3(1.2f, bannerH, 0.03f), banner, 0, false);
+        Box("Tringle", new Vector3(0, bannerTop + 0.05f, 10.9f), new Vector3(1.5f, 0.05f, 0.05f), iron, 1f, false);
         foreach (float x in new[] { -0.62f, 0.62f })
-            Box("Scellement", new Vector3(x, 7.1f, 10.94f), new Vector3(0.05f, 0.08f, 0.12f), iron, 1f, false);
+            Box("Scellement", new Vector3(x, bannerTop + 0.05f, 10.94f), new Vector3(0.05f, 0.08f, 0.12f), iron, 1f, false);
         foreach (float x in new[] { -0.78f, 0.78f })
-            Sphere("Pommeau", new Vector3(x, 7.1f, 10.9f), Vector3.one * 0.08f, gold);
+            Sphere("Pommeau", new Vector3(x, bannerTop + 0.05f, 10.9f), Vector3.one * 0.08f, gold);
     }
 
     /// Facade : face interieure dans le plan z=0 local, vers -z.
@@ -153,8 +154,10 @@ public static partial class PalaisBuilder
         {
             float x = -length / 2 + step * (i + 0.5f);
             bool middle = Mathf.Abs(x) < 2.6f;
-            if (!middle) Window(new Vector3(x, 2.2f, 0), 1.2f, 1.8f);
-            if (!(door && middle)) Window(new Vector3(x, 6.1f, 0), 1.3f, 2.0f);
+            // Pas de fenetre contre une tour d'escalier : elle y serait coupee en deux.
+            bool againstTower = NearTower(parent.TransformPoint(new Vector3(x, 0, 0)));
+            if (!middle && !againstTower) Window(new Vector3(x, 2.2f, 0), 1.2f, 1.8f);
+            if (!(door && middle) && !againstTower) Window(new Vector3(x, 6.1f, 0), 1.3f, 2.0f);
             // Pilastres et pinacles
             float px = -length / 2 + step * i;
             if (i > 0 && !(door && Mathf.Abs(px) < 1.7f))
@@ -166,6 +169,16 @@ public static partial class PalaisBuilder
         }
         Roof(new Vector3(0, height, 1.7f), length + 0.6f, 3.6f, 3.6f);
         zone = previous;
+    }
+
+    /// Tours d'escalier de la cour : position (x, z), rayon, hauteur.
+    static readonly (float x, float z, float r, float h)[] stairTowers = { (-7.4f, 8.6f, 1.9f, 13.5f), (8.0f, 9.4f, 1.2f, 11f) };
+
+    static bool NearTower(Vector3 p)
+    {
+        foreach (var t in stairTowers)
+            if (new Vector2(p.x - t.x, p.z - t.z).magnitude < t.r + 1.4f) return true;
+        return false;
     }
 
     static void Window(Vector3 c, float w, float h)
@@ -290,12 +303,18 @@ public static partial class PalaisBuilder
             Cylinder("Buste", p + new Vector3(1.0f, 3.2f, z + 0.3f), 0.08f, 0.28f, 8, red, false);
         }
         Box("Ecu", p + new Vector3(0.83f, 4.9f, 0), new Vector3(0.06f, 1.1f, 0.9f), banner, 0, false);
-        for (int i = 0; i < 5; i++)
+        // Buches pleines (bouts fermes), couchees dans le sens de l'atre : trois dessous, deux dessus.
+        var logs = new (float x, float y, float z, float yaw, float len)[]
         {
-            float z = -0.9f + i * 0.45f;
-            var log = Cylinder("Buche", p + new Vector3(0.55f, 0.22f, z), 0.1f, 0.9f, 8, wood, false);
-            log.transform.rotation = Quaternion.Euler(0, i * 37f, 90);
-            log.transform.position = p + new Vector3(0.95f, 0.22f, z);
+            (0.35f, 0.21f, -0.05f, 6f, 1.0f), (0.6f, 0.21f, 0.08f, -8f, 1.05f), (0.85f, 0.21f, -0.1f, 4f, 0.9f),
+            (0.48f, 0.39f, 0.15f, -14f, 0.85f), (0.73f, 0.39f, -0.12f, 12f, 0.8f),
+        };
+        foreach (var l in logs)
+        {
+            var log = Spawn("Buche", Log(0.095f, l.len, 10), Vector3.zero, wood, false);
+            var rot = Quaternion.Euler(0, l.yaw, 0) * Quaternion.Euler(90, 0, 0);
+            log.transform.rotation = rot;
+            log.transform.position = p + new Vector3(l.x, l.y, l.z) - rot * Vector3.up * (l.len / 2);
         }
         Flames(p + new Vector3(0.6f, 0.25f, 0), new Vector3(0.6f, 0.05f, 2.2f), 0.6f, 140);
         for (int i = 0; i < 9; i++)
@@ -453,7 +472,7 @@ public static partial class PalaisBuilder
         mesh.SetVertices(verts); mesh.SetUVs(0, uvs); mesh.SetTriangles(tris, 0);
         mesh.RecalculateNormals(); mesh.RecalculateBounds();
         Spawn("Etoiles", mesh, Vector3.zero, star, false);
-        Sphere("Lune", new Vector3(28, 46, 62), Vector3.one * 5f, moon);
+        // La lune est posee a part (Lighting), dans l'axe de la lumiere de lune.
     }
 
     static void Lighting()
@@ -467,6 +486,7 @@ public static partial class PalaisBuilder
         sun.shadowAngle = 1.5f;
         sun.transform.rotation = Quaternion.Euler(48, 212, 0);
         RenderSettings.sun = sun;
+        Moon(-sun.transform.forward);
 
         RenderSettings.skybox = null;
         RenderSettings.ambientMode = AmbientMode.Trilight;

@@ -75,6 +75,17 @@ public static partial class PalaisBuilder
             g.ApplyModifiedProperties();
             PrefabUtility.RecordPrefabInstancePropertyModifications(gravity);
         }
+        // Le joystick fait avancer dans la direction ou pointe la manette, pas dans celle du regard :
+        // on peut regarder un tableau en marchant le long du mur.
+        foreach (var mover in rig.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (mover.GetType().Name != "DynamicMoveProvider") continue;
+            var so = new SerializedObject(mover);
+            so.FindProperty("m_LeftHandMovementDirection").enumValueIndex = 1;  // HandRelative
+            so.FindProperty("m_RightHandMovementDirection").enumValueIndex = 1;
+            so.ApplyModifiedProperties();
+            PrefabUtility.RecordPrefabInstancePropertyModifications(mover);
+        }
     }
 
     static void Barrier(string name, Vector3 center, Vector3 size)
@@ -109,6 +120,7 @@ public static partial class PalaisBuilder
             var ch = hand.AddComponent<ControllerHand>();
             ch.node = side == "Left" ? UnityEngine.XR.XRNode.LeftHand : UnityEngine.XR.XRNode.RightHand;
             ch.root = hand.transform;
+            ch.palm = FindDeep(hand.transform, (side == "Left" ? "L_" : "R_") + "Palm");
             string p = side == "Left" ? "L_" : "R_";
             Transform[] Chain(params string[] names) => System.Array.ConvertAll(names, n => FindDeep(hand.transform, p + n));
             ch.index = Chain("IndexProximal", "IndexIntermediate", "IndexDistal");

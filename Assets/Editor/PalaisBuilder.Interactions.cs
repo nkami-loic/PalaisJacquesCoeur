@@ -174,7 +174,9 @@ public static partial class PalaisBuilder
 
     // ---------------------------------------------------------------- Personnages
 
-    /// Macee de Leodepart (son epouse) et Jean Coeur (son fils, archeveque de Bourges) : on les vise, ils parlent.
+    /// Jean Coeur (son fils, archeveque de Bourges) : on le vise, il parle.
+    /// Macee de Leodepart (son epouse) est retiree tant qu'il n'y a pas de modele 3D de femme ;
+    /// ses repliques restent dans personnages.json pour le jour ou elle reviendra.
     static AudioSource[] KeyCharacters(Transform life, VisitGuide guide, Transform head)
     {
         var root = new GameObject("Proches").transform;
@@ -188,10 +190,9 @@ public static partial class PalaisBuilder
             textEn = l.text_en,
         }).ToArray();
 
-        var macee = Person(root, "Macee", new Vector3(-3.7f, 0, 25.0f), Quaternion.LookRotation(new Vector3(1, 0, -0.6f)), false);
         var jean = Person(root, "JeanCoeur", new Vector3(0f, 0, 26.5f), Quaternion.LookRotation(Vector3.back), true);
         var voices = new List<AudioSource>();
-        foreach (var (talker, who) in new[] { (macee, "Macée de Léodepart"), (jean, "Jean Cœur") })
+        foreach (var (talker, who) in new[] { (jean, "Jean Cœur") })
         {
             talker.guide = guide;
             talker.visitor = head;
@@ -217,8 +218,7 @@ public static partial class PalaisBuilder
         body.SetParent(fig, false);
         body.rotation = facing;
         zone = body;
-        // Jean Coeur prend le modele 3D des convives, vetu en archeveque ; Macee garde sa silhouette
-        // tant qu'il n'y a pas de modele de femme dans le projet.
+        // Jean Coeur prend le modele 3D des convives, vetu en archeveque.
         var model = archbishop ? AssetDatabase.LoadAssetAtPath<GameObject>(GuestModelPath) : null;
         var headPivot = model != null ? StandingArchbishop(body, model) : PrimitivePerson(body, archbishop);
         zone = fig;
